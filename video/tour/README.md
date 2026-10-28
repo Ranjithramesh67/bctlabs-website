@@ -42,14 +42,30 @@ for quick iteration.
 
 ## Refreshing screenshots
 
-The capture scripts read the store from a running dev server and need a demo
-customer account. Credentials are not stored in the repo.
+The capture scripts read the store from a running dev server. Credentials are not
+stored in the repo; supply them through environment variables:
+
+- `TOUR_EMAIL` / `TOUR_PASSWORD`: demo customer account.
+- `TOUR_ADMIN_EMAIL` / `TOUR_ADMIN_PASSWORD`: demo admin account.
+- `TOUR_BASE`, `TOUR_CAPTURE_OUT`, `TOUR_POSTCODE`: optional overrides.
 
 ```bash
 export TOUR_EMAIL="<demo customer email>"
 export TOUR_PASSWORD="<demo customer password>"
+export TOUR_ADMIN_EMAIL="<demo admin email>"
+export TOUR_ADMIN_PASSWORD="<demo admin password>"
+
+# Storefront, admin, checkout and payment passes
+node capture/capture-a.mjs
+node capture/capture-b.mjs
+node capture/capture-cart1.mjs
 node capture/capture-checkout2.mjs
 node capture/capture-payment.mjs
+node capture/capture-more.mjs
+node capture/capture-final.mjs
+node capture/capture-elements.mjs
+node capture/capture-dash.mjs
+node capture/capture-success.mjs
 ```
 
 Convert the PNGs to the JPG names the scenes expect, then copy into `v2/assets/`:
