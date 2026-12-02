@@ -41,7 +41,7 @@ export default async function SubCategoryIndexPage({
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <AdminSection title="Sub-Category">
+    <AdminSection title="Product Sub-Categories">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -120,7 +120,7 @@ export default async function SubCategoryIndexPage({
                                 >
                                   {strLimit(
                                     htmlDecode(category.sub_category_name),
-                                    15,
+                                    40,
                                     "...",
                                   )}
                                 </a>

@@ -1644,3 +1644,170 @@ a.a-stat:hover {
 .main-sidebar .sidebar-menu {
   padding-bottom: 28px;
 }
+
+/* ---------- Content / entity cards ---------- */
+.users-card .row {
+  row-gap: 18px;
+}
+
+.users-card .mb-5 {
+  margin-bottom: 18px !important;
+}
+
+.users-card .hover-effect-users {
+  height: 100% !important;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--a-surface);
+}
+
+.users-card .users-listing-details {
+  padding: 4px 0 0 !important;
+}
+
+.users-card .users-avatar {
+  margin-bottom: 12px !important;
+}
+
+.users-card img.users-avatar-img.users-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  border: 1px solid var(--a-border);
+  background: #fff;
+}
+
+.users-card .users-data {
+  margin-left: 0 !important;
+  margin-top: 0 !important;
+  line-height: 1.45 !important;
+}
+
+.users-card .users-listing-title {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 6px;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--a-text) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.users-card a.users-listing-title:hover {
+  color: var(--a-primary) !important;
+}
+
+.users-card .edit,
+.users-card .del {
+  top: 12px;
+  line-height: 1;
+}
+
+.users-card .edit {
+  right: 12px;
+}
+
+.users-card .del {
+  right: 46px;
+}
+
+.users-card .edit a,
+.users-card .del button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--a-canvas);
+  transition: background 0.15s ease;
+}
+
+.users-card .edit a:hover,
+.users-card .del button:hover {
+  background: var(--a-primary-50);
+}
+
+.users-card .card-edit-icon {
+  color: var(--a-primary) !important;
+  font-size: 13px;
+}
+
+.users-card .card-delete-icon {
+  color: #e5484d !important;
+  font-size: 13px;
+}
+
+.users-card .assigned-user:empty,
+.users-card .assigned-user:has(.badge:empty) {
+  display: none;
+}
+
+.customer-dashboard-ticket-search {
+  height: 40px !important;
+  border-radius: 10px;
+  border-color: var(--a-border);
+  font-size: 13.5px;
+}
+
+/* ---------- Content card title containment ---------- */
+.users-card .users-data,
+.users-card .users-data > div,
+.users-card .users-data .d-flex,
+.users-card .users-data .text-center {
+  width: 100%;
+  min-width: 0;
+}
+
+.users-card .users-listing-title {
+  display: block;
+  width: 100%;
+}
+
+/* ---------- Forms inside admin ---------- */
+.main-content label,
+.main-content .form-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.main-content input[type="file"] {
+  font-size: 13px;
+  color: var(--a-muted);
+  padding: 8px;
+}
+
+.main-content input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--a-border);
+  border-radius: 8px;
+  background: var(--a-canvas);
+  color: var(--a-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main-content input[type="file"]::file-selector-button:hover {
+  background: var(--a-primary-50);
+  border-color: var(--a-primary-100);
+  color: var(--a-primary);
+}
+
+.users-card .hover-effect-users {
+  overflow: hidden;
+}
+
+.users-card .users-listing-details,
+.users-card .users-listing-description {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.users-card .users-listing-description {
+  flex: 1 1 100% !important;
+  width: 100%;
+}

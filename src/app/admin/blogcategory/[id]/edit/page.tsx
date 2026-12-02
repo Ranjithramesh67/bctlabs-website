@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { updateBlogCategory } from "@/app/admin/blogcategory/actions";
 import { AdminSection } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
-import { t } from "@/lib/i18n";
 
 export const instant = false;
 
@@ -30,7 +29,7 @@ export default async function BlogCategoryEditPage({
 
   return (
     <AdminSection
-      title={t("ticket_priority.new_ticket_priority")}
+      title="Edit Blog Category"
       backHref="/admin/get_blogcategory"
     >
       <div className="card">

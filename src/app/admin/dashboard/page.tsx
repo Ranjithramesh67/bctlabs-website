@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/admin/permissions";
 import { getAppName } from "@/lib/admin/settings";
+import { htmlDecode } from "@/lib/admin/format";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -20,6 +21,22 @@ function formatDate(value: Date | null | undefined): string {
     year: "numeric",
   }).format(value);
 }
+
+const CONTENT_ICONS: Record<string, string> = {
+  blog: "fas fa-feather-alt",
+  event: "fas fa-calendar-alt",
+  news: "fas fa-newspaper",
+  achievements: "fas fa-trophy",
+  products: "fas fa-box",
+};
+
+const CONTENT_LABELS: Record<string, string> = {
+  blog: "Blog post",
+  event: "Event",
+  news: "News",
+  achievements: "Achievement",
+  products: "Product",
+};
 
 type Kpi = {
   label: string;
@@ -43,29 +60,22 @@ export default async function AdminDashboardPage() {
     openTicketCount,
     applicationCount,
     consultationCount,
-    recentBlogs,
-    recentEvents,
+    recentContentRows,
     recentApplications,
     recentConsultations,
   ] = await Promise.all([
     prisma.users.count({ where: { is_admin: false } }),
-    prisma.blogs.count({ where: { is_deleted: 0 } }),
-    prisma.events.count({ where: { is_deleted: 0 } }),
-    prisma.products.count({ where: { is_delete: false } }),
+    prisma.events.count({ where: { type: "blog", is_deleted: 0 } }),
+    prisma.events.count({ where: { type: "event", is_deleted: 0 } }),
+    prisma.events.count({ where: { type: "products", is_deleted: 0 } }),
     prisma.support_tickets.count(),
     prisma.support_tickets.count({ where: { status: "open" } }),
     prisma.career_applications.count(),
     prisma.consultations.count(),
-    prisma.blogs.findMany({
-      where: { is_deleted: 0 },
-      orderBy: { created_at: "desc" },
-      take: 4,
-      select: { id: true, title: true, created_at: true },
-    }),
     prisma.events.findMany({
       where: { is_deleted: 0 },
       orderBy: { created_at: "desc" },
-      take: 4,
+      take: 6,
       select: { id: true, title: true, type: true, created_at: true },
     }),
     prisma.career_applications.findMany({
@@ -109,12 +119,12 @@ export default async function AdminDashboardPage() {
       hint: "Upcoming and past",
     },
     {
-      label: "Support tickets",
-      value: ticketCount,
-      icon: "fas fa-headset",
+      label: "Products",
+      value: productCount,
+      icon: "fas fa-box",
       accent: true,
-      href: "/admin/get_support",
-      hint: `${openTicketCount} open`,
+      href: "/admin/event/index?pages=products",
+      hint: "Catalog items",
     },
   ];
 
@@ -122,12 +132,12 @@ export default async function AdminDashboardPage() {
     {
       label: "New blog post",
       icon: "fas fa-plus",
-      href: "/admin/event/index?pages=blog",
+      href: "/admin/event/create?pages=blog",
     },
     {
       label: "Add event",
       icon: "fas fa-calendar-plus",
-      href: "/admin/event/index?pages=event",
+      href: "/admin/event/create?pages=event",
     },
     {
       label: "View members",
@@ -151,28 +161,17 @@ export default async function AdminDashboardPage() {
     },
   ];
 
-  const recentContent = [
-    ...recentBlogs.map((row) => ({
-      id: `blog-${row.id}`,
-      title: row.title ?? "Untitled post",
-      meta: "Blog post",
+  const recentContent = recentContentRows.map((row) => {
+    const type = row.type ?? "";
+    return {
+      id: `content-${row.id}`,
+      title: row.title ? htmlDecode(row.title) : "Untitled",
+      meta: CONTENT_LABELS[type] ?? "Content",
       date: row.created_at,
-      icon: "fas fa-feather-alt",
-      accent: false,
-    })),
-    ...recentEvents.map((row) => ({
-      id: `event-${row.id}`,
-      title: row.title,
-      meta: row.type
-        ? row.type.charAt(0).toUpperCase() + row.type.slice(1)
-        : "Event",
-      date: row.created_at,
-      icon: "fas fa-calendar-alt",
-      accent: true,
-    })),
-  ]
-    .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
-    .slice(0, 6);
+      icon: CONTENT_ICONS[type] ?? "fas fa-file-alt",
+      accent: type === "event" || type === "achievements",
+    };
+  });
 
   const recentRequests = [
     ...recentApplications.map((row) => ({
@@ -211,12 +210,7 @@ export default async function AdminDashboardPage() {
           <p>{today}</p>
         </div>
         <div className="a-actions">
-          <a
-            className="btn btn-light"
-            href="/"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="btn btn-light" href="/" target="_blank" rel="noreferrer">
             <i className="fas fa-external-link-alt mr-2"></i>
             View site
           </a>
@@ -309,8 +303,8 @@ export default async function AdminDashboardPage() {
           <div>
             <h2>Quick actions</h2>
             <p className="a-list-meta mb-0">
-              {productCount} products · {applicationCount} applications ·{" "}
-              {consultationCount} consultations
+              {ticketCount} tickets · {openTicketCount} open ·{" "}
+              {applicationCount} applications · {consultationCount} consultations
             </p>
           </div>
         </div>

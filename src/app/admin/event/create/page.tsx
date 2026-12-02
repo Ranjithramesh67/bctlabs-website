@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { BackButton, ContentEditor } from "@/app/admin/event/form-client";
 import { AccessDenied } from "@/components/admin/access-denied";
 import { AdminSection } from "@/components/admin/ui";
+import { contentLabel } from "@/lib/admin/content";
 import { can } from "@/lib/admin/permissions";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -40,7 +41,10 @@ export default async function EventCreatePage({
       : [];
 
   return (
-    <AdminSection title="Create" backHref="/admin/get_category">
+    <AdminSection
+      title={`New ${contentLabel(pages)}`}
+      backHref={`/admin/event/index?pages=${encodeURIComponent(pages)}`}
+    >
       <div className="card">
         <div className="card-body">
           <form action={storeEvent}>

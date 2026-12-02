@@ -5,7 +5,6 @@ import { updateCategory } from "@/app/admin/category/actions";
 import { AdminSection } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { t } from "@/lib/i18n";
 
 export const instant = false;
 
@@ -33,7 +32,7 @@ export default async function CategoryEditPage({
 
   return (
     <AdminSection
-      title={t("ticket_priority.new_ticket_priority")}
+      title="Edit Category"
       backHref="/admin/get_category"
     >
       <div className="card">

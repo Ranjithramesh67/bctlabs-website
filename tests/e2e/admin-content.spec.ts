@@ -632,6 +632,13 @@ test.describe("admin content modules", () => {
     page,
   }) => {
     const errors = collectPageErrors(page);
+    const titles: Record<string, string> = {
+      blog: "Blog Posts",
+      news: "News",
+      event: "Events",
+      achievements: "Achievements",
+      products: "Products",
+    };
 
     for (const tab of ["blog", "news", "event", "achievements", "products"]) {
       const response = await page.goto(
@@ -643,7 +650,7 @@ test.describe("admin content modules", () => {
         400,
       );
       await expect(
-        page.getByRole("heading", { level: 1, name: "List" }),
+        page.getByRole("heading", { level: 1, name: titles[tab] }),
       ).toBeVisible();
       await expect(page.getByRole("link", { name: /add new/i })).toHaveAttribute(
         "href",

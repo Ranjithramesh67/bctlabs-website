@@ -44,7 +44,7 @@ export default async function SubCategoryCreatePage() {
 
   return (
     <AdminSection
-      title="Add Sub-Category"
+      title="New Sub-Category"
       backHref="/admin/get_subcategory"
     >
       <style dangerouslySetInnerHTML={{ __html: SUBFIX_STYLE }} />

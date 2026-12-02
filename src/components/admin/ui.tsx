@@ -4,27 +4,37 @@ import { t } from "@/lib/i18n";
 
 export function AdminSection({
   title,
+  subtitle,
   backHref,
   backLabel,
+  actions,
   children,
 }: {
   title: string;
+  subtitle?: string;
   backHref?: string;
   backLabel?: string;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section className="section">
-      <div className="section-header">
-        <h1>{title}</h1>
-        {backHref ? (
-          <div className="section-header-breadcrumb">
-            <Link
-              href={backHref}
-              className="btn btn-primary form-btn float-right-mobile"
-            >
-              {backLabel ?? t("common.back")}
-            </Link>
+    <section className="section a-page">
+      <div className="a-page-head">
+        <div>
+          <h1>{title}</h1>
+          {subtitle ? <p>{subtitle}</p> : null}
+        </div>
+        {backHref || actions ? (
+          <div className="a-actions">
+            {actions}
+            {backHref ? (
+              <Link
+                href={backHref}
+                className="btn btn-primary form-btn float-right-mobile"
+              >
+                {backLabel ?? t("common.back")}
+              </Link>
+            ) : null}
           </div>
         ) : null}
       </div>

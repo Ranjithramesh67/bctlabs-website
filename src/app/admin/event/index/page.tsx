@@ -5,6 +5,7 @@ import { AdminSection, PaginatorRow } from "@/components/admin/ui";
 import { Prisma } from "@/generated/prisma/client";
 import { can } from "@/lib/admin/permissions";
 import { htmlDecode, strLimit } from "@/lib/admin/format";
+import { contentLabel } from "@/lib/admin/content";
 import { getCurrentUser } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
@@ -50,9 +51,13 @@ export default async function EventIndexPage({
   ]);
 
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
+  const title = contentLabel(pages, true);
 
   return (
-    <AdminSection title="List">
+    <AdminSection
+      title={title}
+      subtitle={total === 1 ? "1 item" : `${total} items`}
+    >
       <div className="card">
         <div className="card-body">
           <div className="row mb-3 justify-content-end flex-wrap">
@@ -101,7 +106,7 @@ export default async function EventIndexPage({
                                 href="#"
                                 className="users-listing-title text-decoration-none"
                               >
-                                {strLimit(htmlDecode(event.title), 15, "...")}
+                                {strLimit(htmlDecode(event.title), 48, "...")}
                               </a>
                             </div>
                           </div>

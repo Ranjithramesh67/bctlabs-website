@@ -2,7 +2,6 @@ import { storeCategory } from "@/app/admin/category/actions";
 import { connection } from "next/server";
 import { AdminSection } from "@/components/admin/ui";
 import { getCurrentUser } from "@/lib/auth";
-import { t } from "@/lib/i18n";
 
 export const instant = false;
 
@@ -13,7 +12,7 @@ export default async function CategoryCreatePage() {
 
   return (
     <AdminSection
-      title={t("ticket_priority.new_ticket_priority")}
+      title="New Category"
       backHref="/admin/get_category"
     >
       <div className="card">

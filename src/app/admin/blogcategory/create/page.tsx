@@ -1,13 +1,12 @@
 import { storeBlogCategory } from "@/app/admin/blogcategory/actions";
 import { AdminSection } from "@/components/admin/ui";
-import { t } from "@/lib/i18n";
 
 export const instant = false;
 
 export default function BlogCategoryCreatePage() {
   return (
     <AdminSection
-      title={t("ticket_priority.new_ticket_priority")}
+      title="New Blog Category"
       backHref="/admin/get_blogcategory"
     >
       <div className="card">

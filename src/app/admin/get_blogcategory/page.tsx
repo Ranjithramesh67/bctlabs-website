@@ -37,7 +37,7 @@ export default async function BlogCategoryIndexPage({
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <AdminSection title={t("expense_category.expense_category")}>
+    <AdminSection title="Blog Categories">
       <div className="card">
         <div className="card-body">
           <div className="row mb-3 justify-content-end flex-wrap">
@@ -88,7 +88,7 @@ export default async function BlogCategoryIndexPage({
                                 >
                                   {strLimit(
                                     htmlDecode(category.blog_category_name),
-                                    15,
+                                    40,
                                   )}
                                 </a>
                               </div>
