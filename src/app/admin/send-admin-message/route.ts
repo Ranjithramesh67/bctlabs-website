@@ -91,12 +91,18 @@ export async function POST(request: Request) {
     );
   }
 
-  // Mind the original typo: the ticket id comes from `suport_id`, not `user_id`.
+  // The admin chat client identifies a conversation by `user_id` (and
+  // `get-message` reads `support_ticket_id` from that same value), so fall back
+  // to it when the legacy `suport_id` field is absent.
   const rawSupportId = form.get("suport_id");
-  const supportTicketId =
+  const supportIdValue =
     typeof rawSupportId === "string" && /^\d+$/.test(rawSupportId)
-      ? BigInt(rawSupportId)
-      : null;
+      ? rawSupportId
+      : /^\d+$/.test(userId)
+        ? userId
+        : null;
+  const supportTicketId =
+    supportIdValue === null ? null : BigInt(supportIdValue);
 
   let adminMessage: string | null = null;
   let attachment: string | null = null;

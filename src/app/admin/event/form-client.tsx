@@ -8,7 +8,16 @@ type SwalInstance = {
   fire: (options: Record<string, unknown>) => Promise<{ isConfirmed: boolean }>;
 };
 
-type CKEditorInstance = { destroy: () => Promise<void> | void };
+type CKEditorInstance = {
+  destroy: () => Promise<void> | void;
+  getData: () => string;
+  model: {
+    document: {
+      on: (event: string, callback: () => void) => void;
+      off: (event: string, callback: () => void) => void;
+    };
+  };
+};
 type CKEditorGlobal = {
   create: (
     element: HTMLElement,
@@ -165,6 +174,7 @@ export function ContentEditor({
 
   useEffect(() => {
     let editor: CKEditorInstance | null = null;
+    let teardown: (() => void) | null = null;
     let cancelled = false;
 
     void (async () => {
@@ -204,6 +214,25 @@ export function ContentEditor({
             "EasyImage",
           ],
         });
+
+        const instance = editor;
+        const textarea = ref.current;
+
+        // CKEditor 5 replaces (and hides) the source textarea, so its value is
+        // not sent with the form unless we mirror the editor data back into it.
+        const sync = () => {
+          if (textarea) {
+            textarea.value = instance.getData();
+          }
+        };
+        instance.model.document.on("change:data", sync);
+        const form = textarea?.form ?? null;
+        form?.addEventListener("submit", sync);
+
+        teardown = () => {
+          instance.model.document.off("change:data", sync);
+          form?.removeEventListener("submit", sync);
+        };
       } catch {
         // Editor is an enhancement; the plain textarea still submits.
       }
@@ -211,6 +240,7 @@ export function ContentEditor({
 
     return () => {
       cancelled = true;
+      teardown?.();
       void editor?.destroy();
     };
   }, []);

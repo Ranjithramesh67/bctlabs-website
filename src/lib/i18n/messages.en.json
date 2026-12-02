@@ -188,6 +188,7 @@
   },
   "common": {
     "save": "Save",
+    "something_went_wrong": "Something went wrong.",
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",

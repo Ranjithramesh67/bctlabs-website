@@ -67,22 +67,54 @@ function normalizeRawRow(
   return out;
 }
 
+/**
+ * MariaDB `ER_NO_SUCH_TABLE`. The movie/music/concert/sport ticket tables are
+ * optional: deployments that never used the reserved-tickets feature (or whose
+ * dump omits them) should behave as if there were no tickets rather than
+ * failing the request with an empty 500.
+ */
+function isMissingTable(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+  const code = (error as { code?: unknown }).code;
+  const message = (error as { message?: unknown }).message;
+  return (
+    code === "ER_NO_SUCH_TABLE" ||
+    (typeof message === "string" && /doesn't exist|does not exist/i.test(message))
+  );
+}
+
 export async function rawRows(
   sql: string,
   params: unknown[],
 ): Promise<Record<string, unknown>[]> {
-  const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-    sql,
-    ...params,
-  );
-  return rows.map(normalizeRawRow);
+  try {
+    const rows = await prisma.$queryRawUnsafe<Record<string, unknown>[]>(
+      sql,
+      ...params,
+    );
+    return rows.map(normalizeRawRow);
+  } catch (error) {
+    if (isMissingTable(error)) {
+      return [];
+    }
+    throw error;
+  }
 }
 
 export async function rawExecute(
   sql: string,
   params: unknown[],
 ): Promise<number> {
-  return prisma.$executeRawUnsafe(sql, ...params);
+  try {
+    return await prisma.$executeRawUnsafe(sql, ...params);
+  } catch (error) {
+    if (isMissingTable(error)) {
+      return 0;
+    }
+    throw error;
+  }
 }
 
 /** Laravel's `$baseUrl.'/'.$ticket->ticket_image`. */

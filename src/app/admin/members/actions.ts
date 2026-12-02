@@ -136,7 +136,7 @@ export async function storeMember(formData: FormData): Promise<void> {
   const firstName = text(formData, "first_name").toUpperCase();
   const lastName = nullable(text(formData, "last_name").toUpperCase());
   const email = text(formData, "email");
-  const password = String(formData.get("password") ?? "").toUpperCase();
+  const password = String(formData.get("password") ?? "");
   const confirmation = String(formData.get("password_confirmation") ?? "");
   const phone = removeSpaces(String(formData.get("phone") ?? ""));
   const image = formData.get("image");
@@ -164,7 +164,7 @@ export async function storeMember(formData: FormData): Promise<void> {
   if (!password) {
     return fail("The password field is required.", back);
   }
-  if (password !== confirmation.toUpperCase()) {
+  if (password !== confirmation) {
     return fail("The password and confirm password must match", back);
   }
   if (password.length < 6) {
