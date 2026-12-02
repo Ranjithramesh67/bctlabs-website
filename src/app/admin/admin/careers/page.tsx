@@ -1,4 +1,4 @@
-import { Paginator } from "@/components/admin/ui";
+import { AdminSection, Paginator } from "@/components/admin/ui";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -68,89 +68,81 @@ export default async function CareersIndexPage({
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <div className="container-fluid">
-      <div className="row">
-        <div className="col-12">
-          <div className="card">
-            <div className="card-header bg-primary text-white">
-              <h3 className="card-title">Career Applications</h3>
-              <div className="card-tools"></div>
-            </div>
-            <div className="card-body">
-              <div className="table-responsive">
-                <table
-                  className="table table-bordered table-hover"
-                  id="applicationsTable"
-                >
-                  <thead className="thead-dark">
-                    <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Mobile</th>
-                      <th>Applied At</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {applications.length === 0 ? (
-                      <tr>
-                        <td colSpan={6} className="text-center text-muted py-5">
-                          No applications found
-                        </td>
-                      </tr>
-                    ) : (
-                      applications.map((application, index) => (
-                        <tr key={application.id.toString()}>
-                          <td>{(page - 1) * PER_PAGE + index + 1}</td>
-                          <td>{application.name}</td>
-                          <td>{application.email}</td>
-                          <td>{application.mobile}</td>
-                          <td>{formatDateTime(application.created_at)}</td>
-                          <td>
-                            <a
-                              href={`/admin/admin/careers/${application.id}`}
-                              className="btn btn-sm btn-primary"
-                              title="View"
-                            >
-                              <i className="fas fa-eye"></i>
-                            </a>
-                            <form
-                              action={deleteCareerApplication}
-                              style={{ display: "inline-block" }}
-                            >
-                              <input
-                                type="hidden"
-                                name="id"
-                                value={application.id.toString()}
-                              />
-                              <button
-                                type="submit"
-                                className="btn btn-sm btn-danger"
-                                title="Delete"
-                              >
-                                <i className="fas fa-trash"></i>
-                              </button>
-                            </form>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="d-flex justify-content-center mt-3">
-                <Paginator
-                  currentPage={page}
-                  lastPage={lastPage}
-                  basePath="/admin/admin/careers"
-                />
-              </div>
-            </div>
-          </div>
+    <AdminSection
+      title="Career Applications"
+      subtitle={`${total} application${total === 1 ? "" : "s"} received`}
+    >
+      <div className="card">
+        <div className="table-responsive">
+          <table
+            className="table admin-table table-hover"
+            id="applicationsTable"
+          >
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Applied At</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {applications.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-center text-muted py-5">
+                    No applications found
+                  </td>
+                </tr>
+              ) : (
+                applications.map((application, index) => (
+                  <tr key={application.id.toString()}>
+                    <td>{(page - 1) * PER_PAGE + index + 1}</td>
+                    <td className="font-weight-bold">{application.name}</td>
+                    <td>{application.email}</td>
+                    <td>{application.mobile}</td>
+                    <td>{formatDateTime(application.created_at)}</td>
+                    <td className="text-right text-nowrap">
+                      <a
+                        href={`/admin/admin/careers/${application.id}`}
+                        className="btn btn-sm btn-primary"
+                        title="View"
+                      >
+                        <i className="fas fa-eye"></i>
+                      </a>
+                      <form
+                        action={deleteCareerApplication}
+                        className="d-inline-block ml-1"
+                      >
+                        <input
+                          type="hidden"
+                          name="id"
+                          value={application.id.toString()}
+                        />
+                        <button
+                          type="submit"
+                          className="btn btn-sm btn-danger"
+                          title="Delete"
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="d-flex justify-content-center py-3">
+          <Paginator
+            currentPage={page}
+            lastPage={lastPage}
+            basePath="/admin/admin/careers"
+          />
         </div>
       </div>
-    </div>
+    </AdminSection>
   );
 }

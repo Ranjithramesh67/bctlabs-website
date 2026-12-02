@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { AdminSection } from "@/components/admin/ui";
+
 type ChatUser = {
   id: number;
   firstName: string;
@@ -32,6 +34,16 @@ type MessageItem = {
 /** PHP `ucwords()`. */
 function ucwords(value: string): string {
   return value.replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function initials(value: string): string {
+  const parts = value.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return "?";
+  }
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "";
+  return `${first}${last}`.toUpperCase();
 }
 
 export function ChatClient({ user }: { user: ChatUser | null }) {
@@ -176,242 +188,432 @@ export function ChatClient({ user }: { user: ChatUser | null }) {
     }
   };
 
+  const renderAvatar = (src: string, label: string, className = "") => (
+    <span className={`a-chat-avatar ${className}`.trim()}>
+      {src ? <img src={src} alt="" /> : <span>{initials(label)}</span>}
+    </span>
+  );
+
   return (
     <>
       <style>{`
-        .content-body { min-height: auto !important; }
-        .chatbox1 .img_cont_msg {
-          width: 1.875rem;
-          height: 1.875rem;
-          display: block;
-          max-width: 1.875rem;
-          min-width: 1.875rem;
+        .a-chat {
+          display: grid;
+          grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+          gap: 18px;
+          height: calc(100vh - 230px);
+          min-height: 540px;
         }
-        .chatbox1 .img_cont_msg img { width: 100%; height: 100%; }
-        .chatbox1 .img_cont_msg img,
-        .chatbox1 .img_cont .user_img { object-fit: cover; }
-        .chatbox1 .msg_cotainer .msg_time {
-          display: block;
-          font-size: 0.6875rem;
-          color: #fff;
-          margin-top: 0.3125rem;
-          opacity: 0.5;
-        }
-        .chatbox1 .msg_cotainer {
-          background: var(--primary);
-          margin-left: 0.625rem;
-          border-top-right-radius: 0.5rem;
-          border-bottom-right-radius: 0.5rem;
-          border-bottom-left-radius: 0.5rem;
-          padding: 0.625rem 0.9375rem;
-          color: #fff;
-          position: relative;
-        }
-        .chatbox1 .img_cont {
-          width: 2.5rem;
-          border-radius: 2.5rem;
-          margin-right: 0.625rem;
-          position: relative;
-          height: 2.5rem;
-          background: #eee;
+        .a-chat-sidebar,
+        .a-chat-panel {
+          background: var(--a-surface);
+          border: 1px solid var(--a-border);
+          border-radius: var(--a-radius);
+          box-shadow: var(--a-shadow);
           display: flex;
+          flex-direction: column;
+          min-height: 0;
+          overflow: hidden;
+        }
+        .a-chat-search {
           align-items: center;
-          justify-content: center;
-          font-weight: 600;
-          font-size: 0.875rem;
-          min-width: 2.5rem;
-          min-height: 2.5rem;
+          border-bottom: 1px solid var(--a-border);
+          display: flex;
+          gap: 10px;
+          padding: 14px 16px;
         }
-        .chatbox1 .msg_cotainer_send {
-          background: #f5f5f5;
-          padding: 0.625rem 0.9375rem;
-          border-radius: 0.375rem 0rem 0.375rem 0.375rem;
-          margin-right: 0.625rem;
-          color: #222;
-          position: relative;
-          text-align: right;
+        .a-chat-search i {
+          color: var(--a-muted);
+          font-size: 13px;
         }
-        .chatbox1 .img_cont .user_img { width: 35px; height: 35px; }
-        .chatbox1 .contacts li > div { display: flex; align-items: center; }
-        .chatbox1 .contacts li {
-          padding: 0.4375rem 1rem;
-          border-bottom: 0.0625rem solid #eee;
+        .a-chat-search .form-control {
+          background: var(--a-canvas);
+          border: 1px solid transparent;
+          border-radius: 999px;
+          font-size: 13px;
+          height: 38px;
+          padding: 0 14px;
+        }
+        .a-chat-search .form-control:focus {
+          background: #fff;
+          border-color: var(--a-primary-100);
+          box-shadow: 0 0 0 3px var(--a-primary-50);
+        }
+        .a-chat-contacts {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          padding: 8px;
+        }
+        .a-chat-contacts ul {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+        }
+        .a-chat-contact {
+          align-items: center;
+          border-radius: 12px;
           cursor: pointer;
+          display: flex;
+          gap: 12px;
+          padding: 10px 12px;
+          transition: background 0.15s ease;
         }
-        .chatbox1 .contacts .name-first-letter {
-          background: #f5f5f5;
-          padding: 0.25rem 1rem;
+        .a-chat-contact:hover {
+          background: var(--a-canvas);
+        }
+        .a-chat-contact.is-active {
+          background: var(--a-primary-50);
+        }
+        .a-chat-contact .a-chat-avatar {
+          flex: 0 0 auto;
+          height: 40px;
+          width: 40px;
+        }
+        .a-chat-contact-body {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+        }
+        .a-chat-contact-body strong {
+          color: var(--a-text);
+          font-size: 13px;
+          font-weight: 600;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .a-chat-contact-body span {
+          color: var(--a-muted);
+          font-size: 11.5px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .a-chat-unread {
+          background: var(--a-accent);
+          border-radius: 999px;
+          color: #fff;
+          font-size: 10.5px;
           font-weight: 700;
-          color: #000;
-          position: sticky;
-          top: 0;
-          z-index: 1;
+          margin-left: auto;
+          min-width: 20px;
+          padding: 2px 6px;
+          text-align: center;
         }
-        .chatbox1 .img_cont .online_icon {
-          background: #2adb7b;
-          position: absolute;
-          width: 0.75rem;
-          height: 0.75rem;
-          border-radius: 0.9375rem;
-          right: -0.0625rem;
-          bottom: 0rem;
-          border: 0.125rem solid #fff;
+        .a-chat-avatar {
+          align-items: center;
+          background: var(--a-primary-50);
+          border-radius: 50%;
+          color: var(--a-primary);
+          display: inline-flex;
+          font-size: 12px;
+          font-weight: 700;
+          height: 32px;
+          justify-content: center;
+          overflow: hidden;
+          width: 32px;
         }
-        .chatbox1 .img_cont .online_icon.offline { background: #f72b50; }
-        .chatbox1 .contacts_body { height: calc(80vh - 50px); }
-        .chatbox1 .chat-list-header { justify-content: center; background: #fff; }
-        .chatbox1 .card { box-shadow: none; }
-        .chatbox1 .msg_cotainer_send .msg_time_send {
+        .a-chat-avatar img {
+          height: 100%;
+          object-fit: cover;
+          width: 100%;
+        }
+        .a-chat-panel-head {
+          align-items: center;
+          border-bottom: 1px solid var(--a-border);
+          display: flex;
+          gap: 12px;
+          padding: 14px 20px;
+        }
+        .a-chat-panel-head .a-chat-avatar {
+          height: 42px;
+          width: 42px;
+        }
+        .a-chat-panel-head h2 {
+          font-size: 15px;
+          font-weight: 700;
+          margin: 0;
+        }
+        .a-chat-panel-head p {
+          color: var(--a-muted);
+          font-size: 12px;
+          margin: 0;
+        }
+        .a-chat-messages {
+          background: linear-gradient(180deg, #fbfaff 0%, #ffffff 100%);
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          padding: 20px;
+        }
+        .a-msg {
+          align-items: flex-end;
+          display: flex;
+          gap: 8px;
+          margin-bottom: 14px;
+        }
+        .a-msg.is-mine {
+          justify-content: flex-end;
+        }
+        .a-msg .a-chat-avatar {
+          height: 28px;
+          width: 28px;
+        }
+        .a-msg-bubble {
+          border-radius: 14px;
+          display: flex;
+          flex-direction: column;
+          font-size: 13px;
+          gap: 4px;
+          max-width: min(70%, 560px);
+          padding: 10px 14px;
+          word-break: break-word;
+        }
+        .a-msg.is-theirs .a-msg-bubble {
+          background: #fff;
+          border: 1px solid var(--a-border);
+          border-bottom-left-radius: 4px;
+          color: var(--a-text);
+        }
+        .a-msg.is-mine .a-msg-bubble {
+          background: var(--a-primary);
+          border-bottom-right-radius: 4px;
+          color: #fff;
+        }
+        .a-msg-bubble time {
+          font-size: 10.5px;
+          opacity: 0.65;
+        }
+        .a-msg-image {
+          background: none;
+          border: 0;
+          padding: 0;
+        }
+        .a-msg-image img {
+          border-radius: 10px;
           display: block;
-          font-size: 0.6875rem;
-          color: #111111;
-          margin-top: 0.3125rem;
-          opacity: 0.5;
+          height: auto;
+          max-width: 100%;
+          width: 180px;
         }
-        .card-footer.type_msg .input-group { display: flex; align-items: center; }
-        .form-control.is-invalid { border-color: #f72b50 !important; border-right: 1px !important; }
-        .card-footer.type_msg button { margin-right: 5px; }
-        .card-footer.type_msg #messageInput {
-          height: 40px !important;
-          border-radius: 5px;
-          margin-right: 10px;
+        .a-chat-composer {
+          border-top: 1px solid var(--a-border);
+          padding: 12px 16px 14px;
+        }
+        .a-chat-composer-row {
+          display: flex;
+          gap: 10px;
+        }
+        .a-chat-composer textarea {
+          background: var(--a-canvas);
+          border: 1px solid transparent;
+          border-radius: 12px;
+          flex: 1;
+          font-size: 13px;
+          min-height: 44px;
+          padding: 11px 14px;
           resize: none;
         }
-        #pickImageBtn i, #sendMessageBtn i { font-size: 16px; }
-        .empty-chat-section {
-          height: 80vh;
-          display: flex;
+        .a-chat-composer textarea:focus {
+          background: #fff;
+          border-color: var(--a-primary-100);
+          box-shadow: 0 0 0 3px var(--a-primary-50);
+          outline: 0;
+        }
+        .a-chat-attach,
+        .a-chat-send {
           align-items: center;
+          border: 0;
+          border-radius: 12px;
+          display: inline-flex;
+          font-weight: 600;
+          gap: 7px;
           justify-content: center;
+          padding: 0 16px;
+        }
+        .a-chat-attach {
+          background: var(--a-canvas);
+          color: var(--a-muted);
+          font-size: 15px;
+        }
+        .a-chat-attach:hover {
+          background: var(--a-primary-50);
+          color: var(--a-primary);
+        }
+        .a-chat-send {
+          background: var(--a-primary);
+          color: #fff;
+          font-size: 13px;
+        }
+        .a-chat-send:hover {
+          background: var(--a-primary-600);
+        }
+        .a-chat-empty-state {
+          align-items: center;
+          display: flex;
+          flex: 1;
           flex-direction: column;
-        }
-        .empty-chat-section p { width: 80%; font-size: 14px; text-align: center; }
-        .empty-chat-section .img-container-logo {
-          width: 250px;
-          height: 250px;
-          display: flex;
           justify-content: center;
+          padding: 40px 24px;
+          text-align: center;
+        }
+        .a-chat-empty-icon {
           align-items: center;
-          border-radius: 5%;
+          background: var(--a-primary-50);
+          border-radius: 50%;
+          color: var(--a-primary);
+          display: flex;
+          font-size: 34px;
+          height: 92px;
+          justify-content: center;
+          margin-bottom: 18px;
+          width: 92px;
         }
-        .img-container-logo img {
-          width: 100%;
-          max-width: 100%;
-          height: auto;
+        .a-chat-empty-state h3 {
+          font-size: 17px;
+          font-weight: 700;
+          margin: 0 0 6px;
         }
-        .chatbox1 .msg_cotainer .msg_image,
-        .chatbox1 .msg_cotainer_send .msg_image {
-          max-width: 100%;
-          height: auto;
+        .a-chat-empty-state p {
+          color: var(--a-muted);
+          font-size: 13px;
+          margin: 0;
         }
-        #imageModal #modalImage {
-          max-width: 100%;
-          max-height: 60vh;
-          object-fit: contain;
+        .a-chat-list-empty {
+          color: var(--a-muted);
+          font-size: 12.5px;
+          padding: 24px 16px;
+          text-align: center;
         }
-        .copyright { margin-top: 0px; }
-        .chatbox1 .active-chat {
-          background-color: #f0f0f0;
-          border-left: 4px solid #007bff;
+        @media (max-width: 991px) {
+          .a-chat {
+            height: auto;
+            grid-template-columns: 1fr;
+          }
+          .a-chat-sidebar {
+            max-height: 340px;
+          }
+          .a-chat-panel {
+            min-height: 520px;
+          }
         }
-        .chatbox1 .dlab-chat-user {
-          cursor: pointer;
-          padding: 10px;
-          transition: background-color 0.3s ease;
-        }
-        .chatbox1 .dlab-chat-user:hover { background-color: #eaeaea; }
       `}</style>
 
-      <div className="row p-3 chatbox1">
-        <div className="col-md-8">
-          <div className="card chat dlab-chat-history-box">
+      <AdminSection
+        title="Support Chat"
+        subtitle="Send and receive messages from your members, drivers and customers."
+      >
+        <div className="a-chat">
+          <aside className="a-chat-sidebar">
+            <div className="a-chat-search">
+              <i className="fa fa-search" aria-hidden="true"></i>
+              <input
+                type="text"
+                id="chatSearch"
+                className="form-control"
+                placeholder="Search conversations..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
+            <div className="a-chat-contacts" id="DLAB_W_Contacts_Body">
+              <ul id="chatList">
+                {visibleChatList.map((item) => {
+                  const isActive =
+                    activeUserId !== null &&
+                    String(activeUserId) === String(item.user_id);
+                  return (
+                    <li
+                      className={`a-chat-contact ${
+                        isActive ? "is-active" : ""
+                      }`.trim()}
+                      data-user-id={item.user_id}
+                      key={item.user_id}
+                      onClick={() => selectChat(item.user_id)}
+                    >
+                      {renderAvatar(item.profile_image_url, item.name)}
+                      <div className="a-chat-contact-body">
+                        <strong>{item.name}</strong>
+                        <span>{item.phone || item.user_role}</span>
+                      </div>
+                      {item.unread_count > 0 ? (
+                        <span className="a-chat-unread">
+                          {item.unread_count}
+                        </span>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              {visibleChatList.length === 0 ? (
+                <p className="a-chat-list-empty">
+                  {query ? "No matching conversations." : "No conversations yet."}
+                </p>
+              ) : null}
+            </div>
+          </aside>
+
+          <section className="a-chat-panel">
             {user ? (
               <>
-                <div className="card-header chat-list-header text-center mb-0">
+                <header className="a-chat-panel-head">
+                  {renderAvatar("", ucwords(user.firstName))}
                   <div>
-                    <h6 className="mb-1" id="chatUserName">
-                      {ucwords(user.firstName)}/{user.phone} ( {user.roleNames} )
-                    </h6>
+                    <h2>{ucwords(user.firstName)}</h2>
+                    <p>
+                      {user.phone}
+                      {user.roleNames ? ` · ${user.roleNames}` : ""}
+                    </p>
                   </div>
-                </div>
+                </header>
+
                 <div
-                  className="card-body msg_card_body dlab-scroll"
+                  className="a-chat-messages"
                   id="chatMessages"
                   ref={chatMessagesRef}
-                  style={{ height: 58 }}
                 >
                   {messages.map((message, index) => {
+                    const mine = message.side === "right";
                     const body =
                       message.type === "image" && message.file_url ? (
-                        <a
-                          href="#"
-                          className="imagePreview"
-                          onClick={(event) => {
-                            event.preventDefault();
-                            setModalImage(message.file_url);
-                          }}
+                        <button
+                          type="button"
+                          className="a-msg-image"
+                          onClick={() => setModalImage(message.file_url)}
                         >
-                          <img
-                            style={{ width: 100, maxWidth: "100%", height: "auto" }}
-                            src={message.file_url}
-                            className="msg_image"
-                            alt="Image"
-                          />
-                        </a>
+                          <img src={message.file_url} alt="Image attachment" />
+                        </button>
                       ) : (
-                        message.message
+                        <span>{message.message}</span>
                       );
-
-                    if (message.side === "right") {
-                      return (
-                        <div
-                          className="d-flex justify-content-end mb-4"
-                          key={index}
-                        >
-                          <div className="msg_cotainer_send">
-                            {body}
-                            <span className="msg_time_send">
-                              {message.created_at}
-                            </span>
-                          </div>
-                          <div className="img_cont_msg">
-                            <img
-                              src={message.sender_image_url}
-                              className="rounded-circle user_img_msg"
-                              alt=""
-                            />
-                          </div>
-                        </div>
-                      );
-                    }
 
                     return (
                       <div
-                        className="d-flex justify-content-start mb-4"
+                        className={`a-msg ${mine ? "is-mine" : "is-theirs"}`}
                         key={index}
                       >
-                        <div className="img_cont_msg">
-                          <img
-                            src={message.sender_image_url}
-                            className="rounded-circle user_img_msg"
-                            alt=""
-                          />
-                        </div>
-                        <div className="msg_cotainer">
+                        {!mine
+                          ? renderAvatar(message.sender_image_url, "Support")
+                          : null}
+                        <div className="a-msg-bubble">
                           {body}
-                          <span className="msg_time">{message.created_at}</span>
+                          <time>{message.created_at}</time>
                         </div>
+                        {mine
+                          ? renderAvatar(message.sender_image_url, "You")
+                          : null}
                       </div>
                     );
                   })}
                 </div>
-                <div className="card-footer type_msg">
-                  <div className="input-group">
+
+                <footer className="a-chat-composer">
+                  <div className="a-chat-composer-row">
                     <input
                       type="file"
                       id="imageInput"
                       ref={imageInputRef}
-                      className="form-control"
                       accept="image/*"
                       style={{ display: "none" }}
                       onChange={(event) =>
@@ -420,15 +622,14 @@ export function ChatClient({ user }: { user: ChatUser | null }) {
                     />
                     <button
                       type="button"
-                      className="btn btn-outline-secondary"
+                      className="a-chat-attach"
                       id="pickImageBtn"
+                      aria-label="Attach an image"
                       onClick={() => imageInputRef.current?.click()}
                     >
                       <i className="fa fa-paperclip"></i>
                     </button>
-
                     <textarea
-                      className="form-control"
                       id="messageInput"
                       placeholder="Type your message..."
                       value={messageInput}
@@ -440,16 +641,14 @@ export function ChatClient({ user }: { user: ChatUser | null }) {
                       value={String(user.id)}
                       readOnly
                     />
-                    <div className="input-group-append">
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        id="sendMessageBtn"
-                        onClick={() => void sendMessage()}
-                      >
-                        <i className="fa fa-location-arrow"></i> Send
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className="a-chat-send"
+                      id="sendMessageBtn"
+                      onClick={() => void sendMessage()}
+                    >
+                      <i className="fa fa-location-arrow"></i> Send
+                    </button>
                   </div>
 
                   {imagePreview ? (
@@ -457,91 +656,29 @@ export function ChatClient({ user }: { user: ChatUser | null }) {
                       <img
                         id="imagePreview"
                         src={imagePreview}
-                        alt="Image Preview"
+                        alt="Image preview"
                         className="img-thumbnail"
                         style={{ maxWidth: 150, maxHeight: 150 }}
                       />
                     </div>
                   ) : null}
-                </div>
+                </footer>
               </>
             ) : (
-              <div className="empty-chat-section">
-                <div className="img-container-logo">
-                  <img
-                    src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22250%22%20height%3D%22250%22%20viewBox%3D%220%200%20250%20250%22%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%22125%22%20r%3D%22118%22%20fill%3D%22%23eef1fe%22%2F%3E%3Crect%20x%3D%2252%22%20y%3D%2282%22%20width%3D%22146%22%20height%3D%2292%22%20rx%3D%2218%22%20fill%3D%22%236777ef%22%2F%3E%3Cpath%20d%3D%22M86%20174l-4%2026%2030-26z%22%20fill%3D%22%236777ef%22%2F%3E%3Ccircle%20cx%3D%2298%22%20cy%3D%22128%22%20r%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22125%22%20cy%3D%22128%22%20r%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22152%22%20cy%3D%22128%22%20r%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E"
-                    alt="Chat"
-                    width={250}
-                    height={250}
-                  />
+              <div className="a-chat-empty-state">
+                <div className="a-chat-empty-icon">
+                  <i className="fa fa-comments" aria-hidden="true"></i>
                 </div>
-                <h4>Support Chat</h4>
+                <h3>Select a conversation</h3>
                 <p>
-                  Send and Receive messages from <br />
-                  your Drivers and Customers
+                  Pick a member from the list to read and reply to their
+                  messages.
                 </p>
               </div>
             )}
-          </div>
+          </section>
         </div>
-        <div className="col-md-4">
-          <div className="card mb-sm-3 mb-md-0 contacts_card dlab-chat-user-box">
-            <div className="card-header chat-list-header text-center mb-0">
-              <input
-                type="text"
-                id="chatSearch"
-                className="form-control"
-                placeholder="Search users..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </div>
-            <div
-              className="card-body contacts_body p-0 dlab-scroll"
-              id="DLAB_W_Contacts_Body"
-            >
-              <ul id="chatList" className="chat-list contacts">
-                {visibleChatList.map((item) => {
-                  const isActive =
-                    activeUserId !== null &&
-                    String(activeUserId) === String(item.user_id)
-                      ? "active-chat"
-                      : "";
-                  return (
-                    <li
-                      className={`dlab-chat-user ${isActive}`}
-                      data-user-id={item.user_id}
-                      key={item.user_id}
-                      onClick={() => selectChat(item.user_id)}
-                    >
-                      <div className="d-flex bd-highlight">
-                        <div className="img_cont">
-                          <img
-                            src={item.profile_image_url}
-                            className="rounded-circle user_img"
-                            alt=""
-                          />
-                        </div>
-                        <div className="user_info">
-                          <span>
-                            {item.name} / {item.phone}
-                          </span>{" "}
-                          ({item.user_role}){" "}
-                          {item.unread_count > 0 ? (
-                            <span className="badge badge-danger">
-                              {item.unread_count}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
+      </AdminSection>
 
       <div
         className={`modal fade${modalImage ? " show d-block" : ""}`}

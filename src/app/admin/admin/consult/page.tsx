@@ -1,4 +1,4 @@
-import { Paginator } from "@/components/admin/ui";
+import { AdminSection, Paginator } from "@/components/admin/ui";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -68,12 +68,10 @@ export default async function ConsultIndexPage({
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <div className="container-fluid cc-consult">
-      {/*
-        The 9-column table is 64px wider than the card at 1440, which used to
-        clip the trailing "Actions" column. Tightening the horizontal cell
-        padding lets it fit the card so the action buttons stay visible.
-      */}
+    <AdminSection
+      title="Consultations"
+      subtitle={`${total} consultation${total === 1 ? "" : "s"} received`}
+    >
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -85,94 +83,82 @@ export default async function ConsultIndexPage({
           `,
         }}
       />
-      <div className="row">
-        <div className="col-12">
-          <div className="card">
-            <div className="card-header bg-primary text-white">
-              <h3 className="card-title">Consults</h3>
-              <div className="card-tools"></div>
-            </div>
-            <div className="card-body">
-              <div className="table-responsive">
-                <table
-                  className="table table-bordered table-hover"
-                  id="applicationsTable"
-                >
-                  <thead className="thead-dark">
-                    <tr>
-                      <th>#</th>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Mobile</th>
-                      <th>Designation</th>
-                      <th>School | Institution</th>
-                      <th>City &amp; State</th>
-                      <th>Applied At</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {applications.length === 0 ? (
-                      <tr>
-                        <td colSpan={9} className="text-center text-muted py-5">
-                          No applications found
-                        </td>
-                      </tr>
-                    ) : (
-                      applications.map((application, index) => (
-                        <tr key={application.id}>
-                          <td>{(page - 1) * PER_PAGE + index + 1}</td>
-                          <td>{application.name}</td>
-                          <td>{application.email}</td>
-                          <td>{application.mobile}</td>
-                          <td>{application.designation}</td>
-                          <td>{application.school}</td>
-                          <td>{application.city}</td>
-                          <td>{formatDateTime(application.created_at)}</td>
-                          <td>
-                            <a
-                              href={`/admin/admin/consult/${application.id}`}
-                              className="btn btn-sm btn-primary"
-                              title="View"
-                            >
-                              <i className="fas fa-eye"></i>
-                            </a>
-                            <form
-                              action={deleteConsultApplication}
-                              style={{ display: "inline-block" }}
-                            >
-                              <input
-                                type="hidden"
-                                name="id"
-                                value={application.id}
-                              />
-                              <button
-                                type="submit"
-                                className="btn btn-sm btn-danger"
-                                title="Delete"
-                              >
-                                <i className="fas fa-trash"></i>
-                              </button>
-                            </form>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="d-flex justify-content-center mt-3">
-                <Paginator
-                  currentPage={page}
-                  lastPage={lastPage}
-                  basePath="/admin/admin/consult"
-                />
-              </div>
-            </div>
-          </div>
+      <div className="card cc-consult">
+        <div className="table-responsive">
+          <table className="table admin-table table-hover" id="applicationsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Designation</th>
+                <th>School | Institution</th>
+                <th>City &amp; State</th>
+                <th>Applied At</th>
+                <th className="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {applications.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="text-center text-muted py-5">
+                    No applications found
+                  </td>
+                </tr>
+              ) : (
+                applications.map((application, index) => (
+                  <tr key={application.id}>
+                    <td>{(page - 1) * PER_PAGE + index + 1}</td>
+                    <td className="font-weight-bold">{application.name}</td>
+                    <td>{application.email}</td>
+                    <td>{application.mobile}</td>
+                    <td>{application.designation}</td>
+                    <td>{application.school}</td>
+                    <td>{application.city}</td>
+                    <td className="text-nowrap">
+                      {formatDateTime(application.created_at)}
+                    </td>
+                    <td className="text-right text-nowrap">
+                      <a
+                        href={`/admin/admin/consult/${application.id}`}
+                        className="btn btn-sm btn-primary"
+                        title="View"
+                      >
+                        <i className="fas fa-eye"></i>
+                      </a>
+                      <form
+                        action={deleteConsultApplication}
+                        className="d-inline-block ml-1"
+                      >
+                        <input
+                          type="hidden"
+                          name="id"
+                          value={application.id}
+                        />
+                        <button
+                          type="submit"
+                          className="btn btn-sm btn-danger"
+                          title="Delete"
+                        >
+                          <i className="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="d-flex justify-content-center py-3">
+          <Paginator
+            currentPage={page}
+            lastPage={lastPage}
+            basePath="/admin/admin/consult"
+          />
         </div>
       </div>
-    </div>
+    </AdminSection>
   );
 }
