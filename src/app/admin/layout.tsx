@@ -6,7 +6,7 @@ import { type NavEntry } from "@/components/admin/admin-sidebar";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/admin/permissions";
 import { readFlash } from "@/lib/admin/flash";
-import { getAppLogo, getAppName } from "@/lib/admin/settings";
+import { getAppName } from "@/lib/admin/settings";
 import { t } from "@/lib/i18n";
 import { userAvatarUrl } from "@/lib/api-users";
 
@@ -15,6 +15,9 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "BCT Labs",
 };
+
+/** Keep the console brand identical to the public site header. */
+const ADMIN_LOGO = "/assets/frontend/images/logo/logo.png";
 
 function AdminStyles() {
   return (
@@ -51,7 +54,7 @@ function AdminStyles() {
       <link rel="stylesheet" href="/assets/css/int-tel/css/intlTelInput.css" />
       <link rel="stylesheet" href="/assets/css/custom.css" />
       <link rel="stylesheet" href="/assets/css/admin-responsive.css" />
-      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202j" />
+      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202k" />
     </>
   );
 }
@@ -65,18 +68,11 @@ export default async function AdminLayout({
   // shell must be rendered per-request rather than prerendered.
   await connection();
   const user = await getCurrentUser();
-  const [appName, appLogo, canManageStaff] = await Promise.all([
+  const [appName, canManageStaff] = await Promise.all([
     getAppName(),
-    getAppLogo(),
     can(user, "manage_staff_member"),
   ]);
   const canManageSettings = await can(user, "manage_settings");
-  // Prefer a locally hosted logo; stale external URLs (the demo seed points at
-  // a dead host) render a broken image before the client fallback kicks in.
-  const adminLogo =
-    appLogo && appLogo.startsWith("/")
-      ? appLogo
-      : "/assets/frontend/images/favicon.png";
   const [imageUrl, flash] = await Promise.all([
     userAvatarUrl(user),
     readFlash(),
@@ -196,26 +192,6 @@ export default async function AdminLayout({
       match: "/admin/settings",
       section: "System",
     });
-    entries.push({
-      label: "Languages",
-      href: "/admin/language",
-      icon: "fas fa-language fa-lg",
-    });
-    entries.push({
-      label: "Translations",
-      href: "/admin/translation-manager",
-      icon: "fas fa-globe fa-lg",
-    });
-    entries.push({
-      label: "Countries",
-      href: "/admin/countries",
-      icon: "fas fa-flag fa-lg",
-    });
-    entries.push({
-      label: "Activity Logs",
-      href: "/admin/activity-logs",
-      icon: "fas fa-history fa-lg",
-    });
   }
 
   return (
@@ -223,7 +199,7 @@ export default async function AdminLayout({
       <AdminStyles />
       <AdminChrome
         appName={appName}
-        appLogo={adminLogo}
+        appLogo={ADMIN_LOGO}
         entries={entries}
         hasDashboardHeader={canManageStaff}
         firstName={user.firstName ?? user.fullName}

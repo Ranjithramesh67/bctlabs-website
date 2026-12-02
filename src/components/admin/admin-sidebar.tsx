@@ -106,19 +106,11 @@ export function AdminSidebar({
         <div className="admin-sidebar-brand">
           <a
             href="/admin/dashboard"
-            className="admin-sidebar-mark"
+            className="admin-sidebar-logo"
             onClick={onNavigate}
             aria-label={appName}
           >
-            <AppLogo src={appLogo} width={32} alt="" />
-          </a>
-          <a
-            href="/admin/dashboard"
-            className="admin-sidebar-name"
-            onClick={onNavigate}
-          >
-            {appName}
-            <span className="admin-sidebar-sub">Admin console</span>
+            <AppLogo src={appLogo} width={200} alt={appName} />
           </a>
           <button
             type="button"
