@@ -26,7 +26,7 @@ export default async function AuthShell({
       />
       <link rel="stylesheet" href="/assets/web/css/style.css" precedence="high" />
       <link rel="stylesheet" href="/assets/web/css/components.css" />
-      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202k" />
+      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202l" />
 
       <aside className="auth-modern-brand">
         <div className="auth-brand-lockup">

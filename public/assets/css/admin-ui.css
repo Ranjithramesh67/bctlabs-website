@@ -383,6 +383,47 @@ a:hover {
   transition: transform 0.18s ease;
 }
 
+.main-sidebar .sidebar-menu .admin-submenu-head {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.main-sidebar .sidebar-menu .admin-submenu-head .has-submenu-toggle {
+  flex: 1;
+  padding-right: 40px;
+}
+
+.main-sidebar .sidebar-menu .admin-submenu-head .submenu-chevron {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #9aa0ae;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+}
+
+.main-sidebar .sidebar-menu .admin-submenu-head .submenu-chevron:hover {
+  background: var(--a-primary-50);
+  color: var(--a-primary);
+}
+
+.main-sidebar
+  .sidebar-menu
+  .admin-submenu-head
+  .submenu-chevron
+  .submenu-toggle {
+  margin-left: 0;
+}
+
 .main-sidebar .sidebar-menu .submenu-toggle.open {
   transform: rotate(180deg);
 }

@@ -19,6 +19,8 @@ export type NavItem = {
 
 export type NavSubmenu = {
   label: string;
+  /** Default destination when the parent label is clicked. */
+  href?: string;
   icon: string;
   match: string[];
   items: NavItem[];
@@ -147,16 +149,33 @@ export function AdminSidebar({
               const isOpen =
                 expanded[entry.label] ?? (active || Boolean(query));
               return (
-                <li key={entry.label} className="side-menus has-submenu">
+                <li
+                  key={entry.label}
+                  className={`side-menus has-submenu ${
+                    isOpen ? "submenu-open" : ""
+                  }`.trim()}
+                >
                   {showSection ? (
                     <div className="menu-header side-menus">
                       {entry.section}
                     </div>
                   ) : null}
-                  <div className={active ? "active" : ""}>
+                  <div
+                    className={`admin-submenu-head ${active ? "active" : ""}`.trim()}
+                  >
+                    <a
+                      className="nav-link has-submenu-toggle"
+                      href={entry.href ?? entry.items[0]?.href ?? "#"}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <i className={entry.icon}></i>
+                      <span className="menu-text-wrap">{entry.label}</span>
+                    </a>
                     <button
                       type="button"
-                      className="nav-link has-submenu-toggle"
+                      className="submenu-chevron"
+                      aria-label={`${isOpen ? "Collapse" : "Expand"} ${entry.label}`}
                       aria-expanded={isOpen}
                       onClick={() =>
                         setExpanded((current) => ({
@@ -165,8 +184,6 @@ export function AdminSidebar({
                         }))
                       }
                     >
-                      <i className={entry.icon}></i>
-                      <span className="menu-text-wrap">{entry.label}</span>
                       <i
                         className={`fas fa-chevron-down submenu-toggle ${
                           isOpen ? "open" : ""

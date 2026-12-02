@@ -54,7 +54,7 @@ function AdminStyles() {
       <link rel="stylesheet" href="/assets/css/int-tel/css/intlTelInput.css" />
       <link rel="stylesheet" href="/assets/css/custom.css" />
       <link rel="stylesheet" href="/assets/css/admin-responsive.css" />
-      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202k" />
+      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202l" />
     </>
   );
 }
@@ -89,6 +89,7 @@ export default async function AdminLayout({
     });
     entries.push({
       label: "Blog",
+      href: "/admin/event/index?pages=blog",
       icon: "fas fa-feather-alt fa-lg",
       section: "Content",
       match: ["/admin/get_blogcategory", "/admin/event/index"],
@@ -130,6 +131,7 @@ export default async function AdminLayout({
     });
     entries.push({
       label: "Products",
+      href: "/admin/event/index?pages=products",
       icon: "fas fa-boxes fa-lg",
       match: ["/admin/get_category", "/admin/event/index"],
       items: [
