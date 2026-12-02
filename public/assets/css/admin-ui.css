@@ -1968,3 +1968,132 @@ a.a-stat:hover {
 .admin-toolbar-search #search {
   padding-left: 42px !important;
 }
+
+/* ---------- Settings ---------- */
+.settings-page {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.settings-page > .card-body {
+  padding: 0;
+}
+
+.settings-page .card {
+  border: 1px solid var(--a-border);
+  border-radius: var(--a-radius);
+  box-shadow: var(--a-shadow);
+}
+
+.settings-page .nav-pills .nav-link {
+  border-radius: var(--a-radius-sm);
+  color: var(--a-muted);
+  font-weight: 600;
+  padding: 11px 14px;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.settings-page .nav-pills .nav-link:hover {
+  background: var(--a-primary-50);
+  color: var(--a-primary);
+}
+
+.settings-page .nav-pills .nav-link.active {
+  background: var(--a-primary);
+  color: #fff;
+}
+
+.settings-page #settingUpdate {
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  border-radius: var(--a-radius);
+  box-shadow: var(--a-shadow);
+  padding: 22px 24px;
+}
+
+.settings-page #settingUpdate > .row:last-child {
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.settings-page .image__file-upload {
+  border-radius: var(--a-radius-sm);
+}
+
+/* ---------- Country, state, city and language cards ---------- */
+.hover-effect-country {
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  border-radius: var(--a-radius);
+  padding: 20px;
+  height: 100%;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.hover-effect-country:hover {
+  border-color: #d9cfe6;
+  box-shadow: 0 18px 40px -24px rgba(30, 10, 45, 0.35);
+  transform: translateY(-2px);
+}
+
+.hover-effect-country .country-listing-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hover-effect-country .country-listing-title a {
+  color: var(--a-text);
+}
+
+.hover-effect-country .btn-warning,
+.hover-effect-country .btn-danger {
+  align-items: center;
+  border: 0;
+  border-radius: 9px;
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+}
+
+.hover-effect-country .btn-warning {
+  background: var(--a-primary-50);
+  color: var(--a-primary);
+}
+
+.hover-effect-country .btn-warning:hover {
+  background: var(--a-primary-100);
+}
+
+.hover-effect-country .btn-danger {
+  background: var(--a-danger-50);
+  color: var(--a-danger);
+}
+
+.hover-effect-country .btn-danger:hover {
+  background: #f9d8d8;
+}
+
+/* ---------- Activity timeline ---------- */
+.activity-logs-data .activity {
+  margin-bottom: 14px;
+}
+
+.activity-logs-data .activity:last-child {
+  margin-bottom: 0;
+}
+
+.activity-logs-data .activity-icon {
+  border-radius: 50%;
+  box-shadow: 0 6px 18px -8px rgba(94, 0, 117, 0.65);
+  height: 38px;
+  width: 38px;
+}
+
+.activity-logs-data .activity-detail {
+  padding-top: 2px;
+}

@@ -51,7 +51,7 @@ function AdminStyles() {
       <link rel="stylesheet" href="/assets/css/int-tel/css/intlTelInput.css" />
       <link rel="stylesheet" href="/assets/css/custom.css" />
       <link rel="stylesheet" href="/assets/css/admin-responsive.css" />
-      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202i" />
+      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202j" />
     </>
   );
 }
