@@ -308,7 +308,7 @@ test.describe("admin careers", () => {
 test.describe("admin consultations", () => {
   test("list renders and a real consultation opens", async ({ page }) => {
     await expectHealthy(page, "/admin/admin/consult");
-    await expect(page.getByText("Consults")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Consultations" })).toBeVisible();
 
     const consultId = await scalar(
       "SELECT id FROM consultations ORDER BY id DESC LIMIT 1",
