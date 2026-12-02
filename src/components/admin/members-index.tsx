@@ -95,94 +95,107 @@ export function MembersIndex({
   const visible = members.filter((member) => member.isBlocked !== 1);
 
   return (
-    <section className="section">
-      <div className="section-header mobile-sec-header">
-        <h1>{t("members")}</h1>
-        <div className="section-header-breadcrumb float-right">
-          <div className="card-header-action mr-3 select2-mobile-margin">
-            <select
-              id="memberStatus"
-              name="is_enable"
-              className="form-control"
-              value={filters.status}
-              onChange={(event) => applyFilters({ status: event.target.value })}
-            >
-              <option value="">{t("placeholder.select_status")}</option>
-              <option value="1">Active</option>
-              <option value="0">Deactive</option>
-            </select>
-          </div>
-          <div className="card-header-action mr-3">
-            <input
-              type="date"
-              id="fromDate"
-              className="form-control"
-              placeholder="From Date"
-              value={fromDate}
-              onChange={(event) => {
-                setFromDate(event.target.value);
-                applyFilters({
-                  fromDate: event.target.value,
-                  toDate,
-                });
-              }}
-            />
-          </div>
-          <div className="card-header-action mr-3">
-            <input
-              type="date"
-              id="toDate"
-              className="form-control"
-              placeholder="To Date"
-              value={toDate}
-              onChange={(event) => {
-                setToDate(event.target.value);
-                applyFilters({
-                  fromDate,
-                  toDate: event.target.value,
-                });
-              }}
-            />
-          </div>
+    <section className="section a-page">
+      <div className="a-page-head">
+        <div>
+          <span className="a-stat-label">People</span>
+          <h1>Members</h1>
+          <p>
+            {pagination.total}{" "}
+            {pagination.total === 1 ? "member" : "members"}
+          </p>
+        </div>
+        <div className="a-actions">
+          <a className="btn btn-primary" href="/admin/members/create">
+            <i className="fas fa-user-plus mr-2"></i>
+            Add member
+          </a>
         </div>
       </div>
       <div className="section-body">
-        <div className="card">
+        <div className="card admin-table-card">
           <div className="card-body">
-            <div className="row">
-              <div className="mt-0 mb-3 col-12 d-flex justify-content-end">
-                <div className="p-2">
+            <div className="admin-table-toolbar">
+              <div className="admin-toolbar-search">
+                <i className="fas fa-search"></i>
+                <input
+                  type="search"
+                  className="form-control"
+                  placeholder={t("common.search")}
+                  id="search"
+                  value={search}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setSearch(value);
+                    if (searchTimer.current) {
+                      clearTimeout(searchTimer.current);
+                    }
+                    searchTimer.current = setTimeout(
+                      () => applyFilters({ search: value }),
+                      100,
+                    );
+                  }}
+                />
+              </div>
+              <div className="admin-inline-filters">
+                <select
+                  id="memberStatus"
+                  name="is_enable"
+                  className="form-control"
+                  value={filters.status}
+                  onChange={(event) =>
+                    applyFilters({ status: event.target.value })
+                  }
+                >
+                  <option value="">{t("placeholder.select_status")}</option>
+                  <option value="1">Active</option>
+                  <option value="0">Deactive</option>
+                </select>
+                <label className="admin-date-field">
+                  <span>From</span>
                   <input
-                    type="search"
+                    type="date"
+                    id="fromDate"
                     className="form-control"
-                    placeholder={t("common.search")}
-                    id="search"
-                    value={search}
+                    value={fromDate}
                     onChange={(event) => {
-                      const value = event.target.value;
-                      setSearch(value);
-                      if (searchTimer.current) {
-                        clearTimeout(searchTimer.current);
-                      }
-                      searchTimer.current = setTimeout(
-                        () => applyFilters({ search: value }),
-                        100,
-                      );
+                      setFromDate(event.target.value);
+                      applyFilters({
+                        fromDate: event.target.value,
+                        toDate,
+                      });
                     }}
                   />
-                </div>
+                </label>
+                <label className="admin-date-field">
+                  <span>To</span>
+                  <input
+                    type="date"
+                    id="toDate"
+                    className="form-control"
+                    value={toDate}
+                    onChange={(event) => {
+                      setToDate(event.target.value);
+                      applyFilters({
+                        fromDate,
+                        toDate: event.target.value,
+                      });
+                    }}
+                  />
+                </label>
               </div>
+            </div>
 
               <div className="col-12">
                 <div className="table-responsive">
-                  <table className="table table-striped table-bordered">
+                  <table className="table table-striped admin-table">
                     <thead>
                       <tr>
-                        <th>S No</th>
-                        <th>User Image</th>
-                        <th>Name</th>
+                        <th>#</th>
+                        <th>Photo</th>
+                        <th>Member</th>
                         <th>Email</th>
-                        <th>Mobile</th>
+                        <th>Phone</th>
                         {canManageStatus ? <th>Status</th> : null}
                         {canManageEdit || canManageDelete ? (
                           <th>Actions</th>
@@ -355,7 +368,6 @@ export function MembersIndex({
                   toDate: filters.toDate || undefined,
                 }}
               />
-            </div>
           </div>
         </div>
       </div>
