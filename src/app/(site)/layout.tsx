@@ -18,9 +18,6 @@ import {
  */
 export const metadata: Metadata = {
   title: "BCTLABS STEM Academy",
-  icons: {
-    icon: "/assets/frontend/images/logo/logo.png",
-  },
 };
 
 // Bumped whenever `style.css` changes. The preview/CDN caches `/assets/**` for

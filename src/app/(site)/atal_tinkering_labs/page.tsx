@@ -6,7 +6,7 @@ export default function AtalTinkeringLabsPage() {
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={asset("assets/frontend/images/banner/banner-inner-page.jpg")}
+        style={{ backgroundImage: `url(${asset("assets/frontend/images/banner/banner-inner-page.jpg")})` }}
       >
         <div className="container banner">
           <div className="breadcrumb-list wow fadeInUp" data-wow-delay="200ms" data-wow-duration="1500ms">

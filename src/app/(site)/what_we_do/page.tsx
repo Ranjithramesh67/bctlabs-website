@@ -6,7 +6,7 @@ export default function WhatWeDoPage() {
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={asset("assets/frontend/images/banner/cover/whatwedo.jpeg")}
+        style={{ backgroundImage: `url(${asset("assets/frontend/images/banner/cover/whatwedo.jpeg")})` }}
       >
         <div className="container banner">
           <h2 className="wow fadeInUp" data-wow-delay="00ms" data-wow-duration="1500ms">

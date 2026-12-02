@@ -73,7 +73,7 @@ export default async function SingleDetailsPage({
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={bannerImage}
+        style={{ backgroundImage: `url(${bannerImage})` }}
       >
         <div className="overlay"></div>
         <div className="container banner">

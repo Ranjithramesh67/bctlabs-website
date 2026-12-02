@@ -19,7 +19,7 @@ export const LEGACY_SCRIPTS = [
   "/assets/frontend/js/nice-select.min.js",
   "/assets/frontend/js/isotope.pkgd.min.html",
   "/assets/frontend/js/jquery.waypoints.js",
-  "/assets/frontend/js/script.js",
+  "/assets/frontend/js/script.js?v=20261202a",
   "https://cdn.jsdelivr.net/npm/toastify-js",
 ];
 

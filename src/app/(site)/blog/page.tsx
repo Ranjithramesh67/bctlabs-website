@@ -95,7 +95,7 @@ export default async function BlogPage({
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={asset("assets/frontend/images/banner/cover/blogs.jpeg")}
+        style={{ backgroundImage: `url(${asset("assets/frontend/images/banner/cover/blogs.jpeg")})` }}
       >
         <div className="overlay"></div>
         <div className="container banner">

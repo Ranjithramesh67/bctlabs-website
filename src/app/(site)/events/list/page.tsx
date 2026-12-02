@@ -128,9 +128,9 @@ export default async function EventsListPage() {
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={asset(
+        style={{ backgroundImage: `url(${asset(
           "assets/frontend/images/banner/cover/events.jpeg",
-        )}
+        )})` }}
       >
         <div className="overlay"></div>
         <div className="container banner">

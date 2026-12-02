@@ -24,9 +24,9 @@ export default function ContactUsPage() {
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={asset(
+        style={{ backgroundImage: `url(${asset(
           "assets/frontend/images/banner/banner-inner-page.jpg",
-        )}
+        )})` }}
       >
         <div className="container banner">
           <h2

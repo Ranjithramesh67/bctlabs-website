@@ -5,7 +5,7 @@ export default function PrivacyAndPolicyPage() {
     <>
       <section
         className="banner__inner-page bg-image pt-50 pb-50 bg-image"
-        data-background={asset("assets/frontend/images/banner/about_banner.png")}
+        style={{ backgroundImage: `url(${asset("assets/frontend/images/banner/about_banner.png")})` }}
       >
         <div className="overlay"></div> {/* Overlay added */}
         <div className="container banner">

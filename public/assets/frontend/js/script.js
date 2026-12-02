@@ -417,6 +417,16 @@ var swiperAcieve = new Swiper(".acieve__slider", {
 	// Back to top area end here ***
 
 	// WOW Animatin area start here ***
+	// The legacy scripts load after React hydration, so elements above the fold
+	// are already painted. Let WOW re-animate them and they visibly disappear,
+	// then fade back in (a blink). Drop `wow` from in-view elements so they stay
+	// put; off-screen elements still animate on scroll as before.
+	$(".wow").each(function () {
+		var rect = this.getBoundingClientRect();
+		if (rect.top < window.innerHeight && rect.bottom > 0) {
+			$(this).removeClass("wow");
+		}
+	});
 	new WOW().init();
 	// WOW Animatin area start here ***
 })(jQuery);
