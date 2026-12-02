@@ -51,6 +51,7 @@ function AdminStyles() {
       <link rel="stylesheet" href="/assets/css/int-tel/css/intlTelInput.css" />
       <link rel="stylesheet" href="/assets/css/custom.css" />
       <link rel="stylesheet" href="/assets/css/admin-responsive.css" />
+      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202b" />
     </>
   );
 }
@@ -70,6 +71,12 @@ export default async function AdminLayout({
     can(user, "manage_staff_member"),
   ]);
   const canManageSettings = await can(user, "manage_settings");
+  // Prefer a locally hosted logo; stale external URLs (the demo seed points at
+  // a dead host) render a broken image before the client fallback kicks in.
+  const adminLogo =
+    appLogo && appLogo.startsWith("/")
+      ? appLogo
+      : "/assets/frontend/images/favicon.png";
   const [imageUrl, flash] = await Promise.all([
     userAvatarUrl(user),
     readFlash(),
@@ -81,22 +88,24 @@ export default async function AdminLayout({
     entries.push({
       label: "Dashboard",
       href: "/admin/dashboard",
-      icon: "fas fa-lg fa-tachometer-alt",
+      icon: "fas fa-lg fa-th-large",
+      section: "Workspace",
     });
     entries.push({
       label: "Blog",
-      icon: "fas fa-blog fa-lg",
+      icon: "fas fa-feather-alt fa-lg",
+      section: "Content",
       match: ["/admin/get_blogcategory", "/admin/event/index"],
       items: [
         {
-          label: "Blog Category",
+          label: "Blog Categories",
           href: "/admin/get_blogcategory",
-          icon: "fas fa-icons text-danger",
+          icon: "fas fa-tags",
         },
         {
-          label: "Blog",
+          label: "Blog Posts",
           href: "/admin/event/index?pages=blog",
-          icon: "fas fa-blog fa-lg",
+          icon: "fas fa-feather-alt",
           match: "/admin/event/index",
           pages: "blog",
         },
@@ -124,31 +133,56 @@ export default async function AdminLayout({
       pages: "achievements",
     });
     entries.push({
-      label: "Career",
-      href: "/admin/admin/careers",
-      icon: "fas fa-briefcase fa-lg",
-    });
-    entries.push({
-      label: "Consult",
-      href: "/admin/admin/consult",
-      icon: "fas fa-briefcase fa-lg",
-    });
-    entries.push({
-      label: "Product",
-      icon: "fas fa-boxes fa-lg text-primary",
+      label: "Products",
+      icon: "fas fa-boxes fa-lg",
       match: ["/admin/get_category", "/admin/event/index"],
       items: [
         {
-          label: "Category",
+          label: "Categories",
           href: "/admin/get_category",
-          icon: "fas fa-icons text-danger",
+          icon: "fas fa-layer-group",
         },
         {
-          label: "Product",
+          label: "Products",
           href: "/admin/event/index?pages=products",
-          icon: "fas fa-box text-success",
+          icon: "fas fa-box",
           match: "/admin/event/index",
           pages: "products",
+        },
+      ],
+    });
+    entries.push({
+      label: "Career",
+      href: "/admin/admin/careers",
+      icon: "fas fa-briefcase fa-lg",
+      section: "Engagement",
+    });
+    entries.push({
+      label: "Consultations",
+      href: "/admin/admin/consult",
+      icon: "fas fa-comments fa-lg",
+    });
+    entries.push({
+      label: "Members",
+      href: "/admin/members",
+      icon: "fas fa-users fa-lg",
+      section: "People",
+    });
+    entries.push({
+      label: "Support",
+      icon: "fas fa-headset fa-lg",
+      section: "Support",
+      match: ["/admin/get_support", "/admin/support_chat"],
+      items: [
+        {
+          label: "Tickets",
+          href: "/admin/get_support",
+          icon: "fas fa-ticket-alt",
+        },
+        {
+          label: "Live Chat",
+          href: "/admin/chat",
+          icon: "fas fa-comment-dots",
         },
       ],
     });
@@ -158,8 +192,29 @@ export default async function AdminLayout({
     entries.push({
       label: t("settings"),
       href: "/admin/settings?group=general",
-      icon: "nav-icon fa-lg fas fa-cogs",
+      icon: "fas fa-cogs fa-lg",
       match: "/admin/settings",
+      section: "System",
+    });
+    entries.push({
+      label: "Languages",
+      href: "/admin/language",
+      icon: "fas fa-language fa-lg",
+    });
+    entries.push({
+      label: "Translations",
+      href: "/admin/translation-manager",
+      icon: "fas fa-globe fa-lg",
+    });
+    entries.push({
+      label: "Countries",
+      href: "/admin/countries",
+      icon: "fas fa-flag fa-lg",
+    });
+    entries.push({
+      label: "Activity Logs",
+      href: "/admin/activity-logs",
+      icon: "fas fa-history fa-lg",
     });
   }
 
@@ -168,7 +223,7 @@ export default async function AdminLayout({
       <AdminStyles />
       <AdminChrome
         appName={appName}
-        appLogo={appLogo}
+        appLogo={adminLogo}
         entries={entries}
         hasDashboardHeader={canManageStaff}
         firstName={user.firstName ?? user.fullName}

@@ -40,15 +40,6 @@ export function AdminNavbar({
               <i className="fas fa-bars"></i>
             </button>
           </li>
-          <li>
-            <button
-              type="button"
-              className="nav-link nav-link-lg d-none border-0 bg-transparent"
-              aria-label="Search"
-            >
-              <i className="fas fa-search"></i>
-            </button>
-          </li>
         </ul>
         <div className="search-element">
           <input
@@ -60,14 +51,17 @@ export function AdminNavbar({
             aria-label="Search"
             autoComplete="off"
           />
-          <button className="form-control btn" type="submit">
+          <button className="form-control btn" type="button" tabIndex={-1}>
             <i className="fas fa-search"></i>
           </button>
         </div>
       </form>
       <NotificationBell />
       <ul className="navbar-nav navbar-right">
-        <li className={`dropdown ${userMenu.open ? "show" : ""}`} ref={userMenuRef}>
+        <li
+          className={`dropdown ${userMenu.open ? "show" : ""}`}
+          ref={userMenuRef}
+        >
           <a
             href="#"
             className="nav-link dropdown-toggle nav-link-lg nav-link-user"
@@ -92,9 +86,7 @@ export function AdminNavbar({
           <div
             className={`dropdown-menu dropdown-menu-right ${userMenu.open ? "show" : ""}`}
           >
-            <div className="dropdown-title">
-              {t("edit_profile.welcome")}, {fullName}
-            </div>
+            <div className="dropdown-title">{fullName}</div>
             <a href="/admin/profile" className="dropdown-item has-icon">
               <i className="far fa-user mr-2"></i>
               {t("edit_profile.edit_profile")}

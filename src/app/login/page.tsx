@@ -33,22 +33,20 @@ export default async function LoginPage({
 
   return (
     <AuthShell>
-      <div className="card card-primary">
-        {statusMessage ? (
-          <div className="alert alert-danger">
-            <ul className="mb-0">
-              <li>{statusMessage}</li>
-            </ul>
-          </div>
-        ) : null}
-        <div className="card-header">
-          <h4>{t("login.login")}</h4>
-        </div>
+      <h2>{t("login.login")}</h2>
+      <p className="auth-subtitle">
+        Sign in to continue to your admin workspace.
+      </p>
 
-        <div className="card-body">
-          <LoginForm intended={intended} />
+      {statusMessage ? (
+        <div className="alert alert-danger">
+          <ul className="mb-0">
+            <li>{statusMessage}</li>
+          </ul>
         </div>
-      </div>
+      ) : null}
+
+      <LoginForm intended={intended} />
     </AuthShell>
   );
 }

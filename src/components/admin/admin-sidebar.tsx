@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { AppLogo } from "@/components/app-logo";
@@ -13,6 +13,8 @@ export type NavItem = {
   match?: string;
   /** Match the full path *and* the `pages` query parameter. */
   pages?: string;
+  /** Sidebar group heading rendered above the first entry of the group. */
+  section?: string;
 };
 
 export type NavSubmenu = {
@@ -20,6 +22,7 @@ export type NavSubmenu = {
   icon: string;
   match: string[];
   items: NavItem[];
+  section?: string;
 };
 
 export type NavEntry = NavItem | NavSubmenu;
@@ -28,7 +31,7 @@ type Props = {
   appName: string;
   appLogo: string;
   entries: NavEntry[];
-  hasDashboardHeader: boolean;
+  hasDashboardHeader?: boolean;
   /** Called when a menu link is followed, so the mobile drawer can close. */
   onNavigate?: () => void;
 };
@@ -60,22 +63,63 @@ function isItemActive(
   return true;
 }
 
+function entryMatches(entry: NavEntry, query: string): NavEntry | null {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return entry;
+
+  if (isSubmenu(entry)) {
+    const selfMatch = entry.label.toLowerCase().includes(needle);
+    const items = selfMatch
+      ? entry.items
+      : entry.items.filter((item) =>
+          item.label.toLowerCase().includes(needle),
+        );
+    if (!selfMatch && items.length === 0) return null;
+    return { ...entry, items };
+  }
+
+  return entry.label.toLowerCase().includes(needle) ? entry : null;
+}
+
 export function AdminSidebar({
   appName,
   appLogo,
   entries,
-  hasDashboardHeader,
   onNavigate,
 }: Props) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const pages = searchParams.get("pages");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [query, setQuery] = useState("");
+
+  const visibleEntries = useMemo(() => {
+    if (!query.trim()) return entries;
+    return entries
+      .map((entry) => entryMatches(entry, query))
+      .filter((entry): entry is NavEntry => entry !== null);
+  }, [entries, query]);
 
   return (
     <div className="main-sidebar">
       <aside id="sidebar-wrapper">
-        <div className="sidebar-brand sidebar-sticky sidebar-bottom-padding h-auto line-height-0 padding-bottom-zero">
+        <div className="admin-sidebar-brand">
+          <a
+            href="/admin/dashboard"
+            className="admin-sidebar-mark"
+            onClick={onNavigate}
+            aria-label={appName}
+          >
+            <AppLogo src={appLogo} width={32} alt="" />
+          </a>
+          <a
+            href="/admin/dashboard"
+            className="admin-sidebar-name"
+            onClick={onNavigate}
+          >
+            {appName}
+            <span className="admin-sidebar-sub">Admin console</span>
+          </a>
           <button
             type="button"
             className="admin-sidebar-close d-lg-none"
@@ -84,110 +128,97 @@ export function AdminSidebar({
           >
             <i className="fas fa-times"></i>
           </button>
-          <a
-            className="navbar-brand d-flex align-items-center justify-content-center py-3 px-2"
-            href="/admin/dashboard"
-            onClick={onNavigate}
-          >
-            <AppLogo
-              className="navbar-brand-full w-50"
-              src={appLogo}
-              width={50}
-              alt=""
-            />
-            <span
-              style={{ display: "none" }}
-              className="navbar-brand-full-name text-black text-wrap pl-2 w-75"
-            >
-              {appName}
-            </span>
-          </a>
-          <div className="input-group sidebar-search-box">
-            <input
-              type="text"
-              className="form-control searchTerm"
-              id="searchText"
-              placeholder="Search Menu"
-            />
-            <div className="input-group-append sGroup">
-              <div className="input-group-text">
-                <i className="fas fa-search search-sign"></i>
-                <i className="fas fa-times close-sign"></i>
-              </div>
-            </div>
-          </div>
         </div>
-        <div className="sidebar-brand sidebar-brand-sm">
-          <a
-            href="/admin/dashboard"
-            className="small text-white"
-            onClick={onNavigate}
-          >
-            <AppLogo className="navbar-brand-full" src={appLogo} width={50} alt="" />
-          </a>
+
+        <div className="admin-nav-search">
+          <i className="fas fa-search admin-nav-search-icon"></i>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Filter menu"
+            aria-label="Filter navigation"
+          />
         </div>
+
         <ul className="sidebar-menu">
-          {hasDashboardHeader ? (
-            <li className="menu-header side-menus">Dashboard</li>
-          ) : null}
-          {entries.map((entry) => {
+          {visibleEntries.map((entry, index) => {
+            const previous = visibleEntries[index - 1];
+            const showSection =
+              entry.section !== undefined &&
+              (!previous || previous.section !== entry.section);
+
             if (isSubmenu(entry)) {
-              const active = entry.match.some(
-                (prefix) =>
-                  pathname === prefix || pathname.startsWith(`${prefix}/`),
+              const active = entry.items.some((item) =>
+                isItemActive(pathname, pages, item),
               );
-              const isOpen = expanded[entry.label] ?? active;
+              const isOpen =
+                expanded[entry.label] ?? (active || Boolean(query));
               return (
-                <li
-                  key={entry.label}
-                  className={`side-menus has-submenu ${active ? "active" : ""} ${
-                    isOpen ? "submenu-open" : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    className="nav-link has-submenu-toggle"
-                    aria-expanded={isOpen}
-                    onClick={() =>
-                      setExpanded((current) => ({
-                        ...current,
-                        [entry.label]: !isOpen,
-                      }))
-                    }
-                  >
-                    <i className={entry.icon}></i>
-                    <span className="menu-text-wrap">{entry.label}</span>
-                    <i className="fas fa-chevron-down submenu-toggle"></i>
-                  </button>
-                  <ul className="submenu">
-                    {entry.items.map((item) => (
-                      <li
-                        key={item.href}
-                        className={
-                          isItemActive(pathname, pages, item) ? "active" : ""
-                        }
-                      >
-                        <a
-                          className="nav-link"
-                          href={item.href}
-                          onClick={onNavigate}
+                <li key={entry.label} className="side-menus has-submenu">
+                  {showSection ? (
+                    <div className="menu-header side-menus">
+                      {entry.section}
+                    </div>
+                  ) : null}
+                  <div className={active ? "active" : ""}>
+                    <button
+                      type="button"
+                      className="nav-link has-submenu-toggle"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setExpanded((current) => ({
+                          ...current,
+                          [entry.label]: !isOpen,
+                        }))
+                      }
+                    >
+                      <i className={entry.icon}></i>
+                      <span className="menu-text-wrap">{entry.label}</span>
+                      <i
+                        className={`fas fa-chevron-down submenu-toggle ${
+                          isOpen ? "open" : ""
+                        }`}
+                      ></i>
+                    </button>
+                  </div>
+                  {isOpen ? (
+                    <ul className="submenu">
+                      {entry.items.map((item) => (
+                        <li
+                          key={item.href}
+                          className={
+                            isItemActive(pathname, pages, item) ? "active" : ""
+                          }
                         >
-                          <i className={item.icon}></i>
-                          <span className="menu-text-wrap">{item.label}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                          <a
+                            className="nav-link"
+                            href={item.href}
+                            onClick={onNavigate}
+                          >
+                            <i className={item.icon}></i>
+                            <span className="menu-text-wrap">{item.label}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </li>
               );
             }
 
+            const active = isItemActive(pathname, pages, entry);
             return (
-              <li
-                key={entry.href}
-                className={`side-menus ${isItemActive(pathname, pages, entry) ? "active" : ""}`}
-              >
-                <a className="nav-link" href={entry.href} onClick={onNavigate}>
+              <li key={entry.href} className={active ? "active" : ""}>
+                {showSection ? (
+                  <div className="menu-header side-menus">{entry.section}</div>
+                ) : null}
+                <a
+                  className="nav-link"
+                  href={entry.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                >
                   <i className={entry.icon}></i>
                   <span className="menu-text-wrap">{entry.label}</span>
                 </a>
