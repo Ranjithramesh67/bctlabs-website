@@ -1,6 +1,12 @@
-import { deleteEvent } from "@/app/admin/event/actions";
+import {
+  deleteEvent,
+  setEventStatus,
+  updateEventOrder,
+} from "@/app/admin/event/actions";
 import { connection } from "next/server";
 import { AccessDenied } from "@/components/admin/access-denied";
+import { ContentReorder } from "@/components/admin/content-reorder";
+import { ContentThumbnail } from "@/components/admin/content-thumbnail";
 import { AdminSection, PaginatorRow } from "@/components/admin/ui";
 import { Prisma } from "@/generated/prisma/client";
 import { can } from "@/lib/admin/permissions";
@@ -91,15 +97,46 @@ export default async function EventIndexPage({
   const [events, total] = await Promise.all([
     prisma.events.findMany({
       where,
-      orderBy: { created_at: "desc" },
+      orderBy: [
+        { orderby_no: { sort: "asc", nulls: "first" } },
+        { id: "asc" },
+      ],
       skip: (page - 1) * PER_PAGE,
       take: PER_PAGE,
     }),
     prisma.events.count({ where }),
   ]);
 
+  const categoryIds = [
+    ...new Set(
+      events
+        .map((event) => event.category_id)
+        .filter((value): value is bigint => value !== null)
+        .map(Number),
+    ),
+  ];
+  const categoryNames = new Map<number, string>();
+  if (categoryIds.length > 0) {
+    if (pages === "blog") {
+      const rows = await prisma.blog_categories.findMany({
+        where: { id: { in: categoryIds.map((id) => BigInt(id)) } },
+        select: { id: true, blog_category_name: true },
+      });
+      rows.forEach((row) =>
+        categoryNames.set(Number(row.id), row.blog_category_name),
+      );
+    } else {
+      const rows = await prisma.categories.findMany({
+        where: { id: { in: categoryIds } },
+        select: { id: true, category_name: true },
+      });
+      rows.forEach((row) => categoryNames.set(row.id, row.category_name));
+    }
+  }
+
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const title = contentLabel(pages, true);
+  const tableId = `content-table-${pages || "all"}`;
 
   return (
     <AdminSection
@@ -147,12 +184,18 @@ export default async function EventIndexPage({
                 padding: 0;
               }
               .content-list .admin-table tbody tr.hover-effect-users td {
-                padding: 12px 14px;
+                padding: 10px 10px;
               }
               .content-list .content-id {
                 color: var(--a-muted);
                 font-variant-numeric: tabular-nums;
                 white-space: nowrap;
+              }
+              .content-list .content-id-compact {
+                display: block;
+                margin-top: 4px;
+                font-size: 11px;
+                text-align: center;
               }
               .content-list .content-thumb,
               .content-list .content-thumb-empty {
@@ -192,6 +235,10 @@ export default async function EventIndexPage({
                 font-size: 12.5px;
                 line-height: 1.45;
               }
+              .content-list .content-table--compact .content-title,
+              .content-list .content-table--compact .content-excerpt {
+                max-width: 230px;
+              }
               .content-list .content-pill {
                 display: inline-flex;
                 align-items: center;
@@ -222,6 +269,8 @@ export default async function EventIndexPage({
                 color: var(--a-muted);
                 font-size: 12.5px;
                 line-height: 1.45;
+                max-width: 190px;
+                overflow-wrap: anywhere;
               }
               .content-list .content-meta-label {
                 margin-right: 4px;
@@ -271,11 +320,17 @@ export default async function EventIndexPage({
                 color: #a51f1f;
               }
             `}</style>
+            {!term ? (
+              <ContentReorder tableId={tableId} pages={pages} search={term} />
+            ) : null}
             <div className="table-responsive">
-              <table className="table admin-table">
+              <table
+                className="table admin-table content-table--compact"
+                id={tableId}
+              >
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>Order</th>
                     <th>Image</th>
                     <th>Title</th>
                     <th>Details</th>
@@ -285,8 +340,9 @@ export default async function EventIndexPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {events.map((event) => {
+                  {events.map((event, index) => {
                     const image = imageSrc(event.main_image);
+                    const position = (page - 1) * PER_PAGE + index + 1;
                     const excerptSource =
                       plainText(event.content) || plainText(event.main_condent);
                     const excerpt = excerptSource
@@ -320,9 +376,11 @@ export default async function EventIndexPage({
                       });
                     }
                     if (event.category_id !== null) {
+                      const categoryId = Number(event.category_id);
                       details.push({
                         label: "Category",
-                        value: event.category_id.toString(),
+                        value:
+                          categoryNames.get(categoryId) ?? `#${categoryId}`,
                       });
                     }
 
@@ -330,31 +388,73 @@ export default async function EventIndexPage({
                       <tr
                         className="hover-effect-users"
                         key={event.id.toString()}
+                        data-event-id={event.id.toString()}
                       >
-                        <td className="content-id">{event.id.toString()}</td>
+                        <td className="content-order">
+                          <div className="content-order-cell">
+                            {!term ? (
+                              <>
+                                <span
+                                  className="content-drag-handle"
+                                  draggable="true"
+                                  title="Drag to reorder"
+                                  aria-label="Drag to reorder"
+                                >
+                                  <i className="fas fa-grip-vertical"></i>
+                                </span>
+                                <form
+                                  action={updateEventOrder}
+                                  className="content-order-form"
+                                >
+                                  <input
+                                    type="hidden"
+                                    name="id"
+                                    value={event.id.toString()}
+                                  />
+                                  <input
+                                    type="hidden"
+                                    name="pages"
+                                    value={pages}
+                                  />
+                                  <input
+                                    type="number"
+                                    name="position"
+                                    min={1}
+                                    defaultValue={position}
+                                    className="content-order-input"
+                                    aria-label={`Display position for ${htmlDecode(event.title)}`}
+                                  />
+                                  <button
+                                    type="submit"
+                                    className="content-order-save"
+                                    title="Save position"
+                                    aria-label="Save position"
+                                  >
+                                    <i className="fas fa-check"></i>
+                                  </button>
+                                </form>
+                              </>
+                            ) : (
+                              <span className="content-order-static">
+                                {position}
+                              </span>
+                            )}
+                          </div>
+                          <span className="content-id content-id-compact">
+                            #{event.id.toString()}
+                          </span>
+                        </td>
                         <td>
-                          {image ? (
-                            <img
-                              src={image}
-                              alt={event.title}
-                              className="content-thumb"
-                              width={54}
-                              height={54}
-                              loading="lazy"
-                            />
-                          ) : (
-                            <span
-                              className="content-thumb-empty"
-                              aria-hidden="true"
-                            >
-                              <i className="fas fa-image"></i>
-                            </span>
-                          )}
+                          <ContentThumbnail
+                            src={image}
+                            alt={htmlDecode(event.title)}
+                          />
                         </td>
                         <td>
                           <a
                             href={`/admin/event/${event.id}/edit?pages=${encodeURIComponent(event.type)}`}
                             className="content-title"
+                            title={htmlDecode(event.title)}
                           >
                             {htmlDecode(event.title)}
                           </a>
@@ -379,7 +479,40 @@ export default async function EventIndexPage({
                           )}
                         </td>
                         <td>
-                          <span className="content-pill">Published</span>
+                          <div className="content-status">
+                            <span
+                              className={`content-pill${event.status ? "" : " is-draft"}`}
+                            >
+                              {event.status ? "Published" : "Draft"}
+                            </span>
+                            <form action={setEventStatus}>
+                              <input
+                                type="hidden"
+                                name="id"
+                                value={event.id.toString()}
+                              />
+                              <input
+                                type="hidden"
+                                name="pages"
+                                value={pages}
+                              />
+                              <input
+                                type="hidden"
+                                name="status"
+                                value={event.status ? "0" : "1"}
+                              />
+                              <button
+                                type="submit"
+                                className={
+                                  event.status
+                                    ? "content-unpublish"
+                                    : "content-publish"
+                                }
+                              >
+                                {event.status ? "Unpublish" : "Publish"}
+                              </button>
+                            </form>
+                          </div>
                         </td>
                         <td>
                           <span
@@ -403,11 +536,6 @@ export default async function EventIndexPage({
                             ) : (
                               "—"
                             )}
-                            {createdLabel && createdLabel !== updatedLabel ? (
-                              <span className="content-updated-created">
-                                Created {createdLabel}
-                              </span>
-                            ) : null}
                           </span>
                         </td>
                         <td>
@@ -415,8 +543,10 @@ export default async function EventIndexPage({
                             <a
                               href={`/admin/event/${event.id}/edit?pages=${encodeURIComponent(event.type)}`}
                               className="btn btn-sm content-edit"
+                              title="Edit"
+                              aria-label="Edit"
                             >
-                              <i className="fas fa-edit"></i>Edit
+                              <i className="fas fa-edit"></i>
                             </a>
                             <form action={deleteEvent}>
                               <input
@@ -432,9 +562,10 @@ export default async function EventIndexPage({
                               <button
                                 type="submit"
                                 className="btn btn-sm content-delete"
+                                title="Delete"
                                 aria-label="Delete"
                               >
-                                <i className="fas fa-trash"></i>Delete
+                                <i className="fas fa-trash"></i>
                               </button>
                             </form>
                           </div>

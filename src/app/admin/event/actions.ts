@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { Prisma } from "@/generated/prisma/client";
+import { moveEventToPosition } from "@/lib/admin/event-order";
 import { setFlash } from "@/lib/admin/flash";
 import { slugify } from "@/lib/admin/format";
 import { deleteUpload, isUpload, saveUpload } from "@/lib/admin/upload";
@@ -130,6 +131,7 @@ export async function storeEvent(formData: FormData): Promise<void> {
       author_name: text(formData, "author_name") || null,
       category_id: categoryId ? BigInt(categoryId) : null,
       price: price || 0,
+      status: formData.get("status") !== "0",
       is_deleted: 0,
     },
   });
@@ -175,6 +177,7 @@ export async function updateEvent(formData: FormData): Promise<void> {
       ? BigInt(text(formData, "category_id"))
       : null,
     price: text(formData, "price") || 0,
+    status: formData.get("status") !== "0",
   };
 
   for (const { input, suffix, column } of UPDATE_IMAGES) {
@@ -215,6 +218,65 @@ export async function deleteEvent(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/admin/event/index");
+  redirect(pagesUrl(page));
+}
+
+/** Publish or unpublish a single content item. */
+export async function setEventStatus(formData: FormData): Promise<void> {
+  await getCurrentUser();
+
+  const id = parseId(formData.get("id"));
+  const page = String(formData.get("pages") ?? "");
+  if (id === null) {
+    await setFlash("error", "Invalid Request");
+    redirect(pagesUrl(page));
+  }
+
+  const status = formData.get("status") === "1";
+  try {
+    await prisma.events.update({
+      where: { id: BigInt(id) },
+      data: { status },
+    });
+    await setFlash(
+      "success",
+      status ? "Published successfully" : "Moved to draft",
+    );
+  } catch {
+    await setFlash("error", "Invalid Request");
+  }
+
+  revalidatePath("/admin/event/index");
+  revalidatePath("/", "layout");
+  redirect(pagesUrl(page));
+}
+
+/** Move a single item to a 1-based display position. */
+export async function updateEventOrder(formData: FormData): Promise<void> {
+  await getCurrentUser();
+
+  const id = parseId(formData.get("id"));
+  const page = String(formData.get("pages") ?? "");
+  const position = Number(formData.get("position"));
+
+  if (id === null || !Number.isFinite(position) || position < 1) {
+    await setFlash("error", "Invalid Request");
+    redirect(pagesUrl(page));
+  }
+
+  try {
+    await moveEventToPosition({
+      type: page,
+      id: id.toString(),
+      position: Math.trunc(position),
+    });
+    await setFlash("success", "Order updated successfully");
+  } catch {
+    await setFlash("error", "Something went wrong.");
+  }
+
+  revalidatePath("/admin/event/index");
+  revalidatePath("/", "layout");
   redirect(pagesUrl(page));
 }
 

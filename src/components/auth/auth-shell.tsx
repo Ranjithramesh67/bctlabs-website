@@ -26,12 +26,12 @@ export default async function AuthShell({
       />
       <link rel="stylesheet" href="/assets/web/css/style.css" precedence="high" />
       <link rel="stylesheet" href="/assets/web/css/components.css" />
-      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202l" />
+      <link rel="stylesheet" href="/assets/css/admin-ui.css?v=20261202m" />
 
       <aside className="auth-modern-brand">
         <div className="auth-brand-lockup">
           <img
-            src="/assets/frontend/images/favicon.png"
+            src="/assets/frontend/images/logo/mark.png"
             alt=""
             width={46}
             height={46}
@@ -77,7 +77,7 @@ export default async function AuthShell({
         <div className="auth-modern-card">
           <div className="auth-mobile-brand">
             <img
-              src="/assets/frontend/images/favicon.png"
+              src="/assets/frontend/images/logo/mark.png"
               alt=""
               width={40}
               height={40}

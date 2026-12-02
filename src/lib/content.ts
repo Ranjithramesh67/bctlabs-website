@@ -48,6 +48,7 @@ type EventRow = {
   author_name: string | null;
   category_id: bigint | null;
   price: { toString(): string } | number | string;
+  status: boolean;
   created_at: Date | null;
 };
 
@@ -92,13 +93,14 @@ const EVENT_SELECT = {
   author_name: true,
   category_id: true,
   price: true,
+  status: true,
   created_at: true,
 } as const;
 
 /** Published events of a given `type`, ordered exactly like the original. */
 export async function getEventsByType(type: string): Promise<FrontendEvent[]> {
   const rows = await prisma.events.findMany({
-    where: { type, is_deleted: 0 },
+    where: { type, is_deleted: 0, status: true },
     orderBy: BY_ORDER,
     select: EVENT_SELECT,
   });
@@ -111,6 +113,7 @@ export async function getBlogPosts(categoryId?: number): Promise<FrontendEvent[]
     where: {
       type: "blog",
       is_deleted: 0,
+      status: true,
       ...(categoryId ? { category_id: BigInt(categoryId) } : {}),
     },
     orderBy: BY_ORDER,
@@ -122,7 +125,7 @@ export async function getBlogPosts(categoryId?: number): Promise<FrontendEvent[]
 /** The five most recent blog posts (`orderby_no` DESC), for the sidebar. */
 export async function getRecentBlogPosts(): Promise<FrontendEvent[]> {
   const rows = await prisma.events.findMany({
-    where: { type: "blog", is_deleted: 0 },
+    where: { type: "blog", is_deleted: 0, status: true },
     orderBy: { orderby_no: { sort: "desc", nulls: "last" } },
     take: 5,
     select: EVENT_SELECT,
@@ -148,7 +151,7 @@ export async function getBlogCategories(): Promise<BlogCategory[]> {
       id: Number(category.id),
       name: category.blog_category_name,
       totalCount: await prisma.events.count({
-        where: { type: "blog", is_deleted: 0, category_id: category.id },
+        where: { type: "blog", is_deleted: 0, status: true, category_id: category.id },
       }),
     })),
   );
@@ -165,7 +168,7 @@ export async function getEventWithStyledContent(
     where: { id: BigInt(id) },
     select: EVENT_SELECT,
   });
-  if (!row) {
+  if (!row || !row.status) {
     return null;
   }
 

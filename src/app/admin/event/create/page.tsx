@@ -89,6 +89,21 @@ export default async function EventCreatePage({
                 </div>
               </div>
 
+              <div className="col-xl-4 col-md-4 mb-4">
+                <div className="form-group">
+                  <label htmlFor="status">Status</label>
+                  <select
+                    name="status"
+                    id="status"
+                    className="form-control"
+                    defaultValue="1"
+                  >
+                    <option value="1">Published</option>
+                    <option value="0">Draft</option>
+                  </select>
+                </div>
+              </div>
+
               {pages === "products" ? (
                 <>
                   <div className="col-xl-4 col-md-4 mb-4">
