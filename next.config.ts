@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Allow a production build to live beside the dev server without both
+  // writing to `.next`. Set NEXT_DIST_DIR=.next-prod for `next build`/`start`.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   // The hosted preview serves the dev server through a proxied
