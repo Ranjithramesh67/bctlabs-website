@@ -2890,7 +2890,7 @@ input {
     position: relative;
 }
 .banner-two-area:hover .banner-two__arry-btn button {
-    transform: translateX(0px);
+    transform: translateY(-50%) translateX(0);
     visibility: visible;
     opacity: 1;
 }
@@ -2961,31 +2961,40 @@ input {
     transform: scale(1.12);
 }
 .banner-two__arry-btn {
-    width: 60px;
-    position: absolute;
-    top: 50%;
-    right: 60px;
-    transform: translateY(-50%);
+    position: static;
+    width: auto;
     z-index: 2;
 }
 .banner-two__arry-btn button {
-    background-color: transparent;
-    border: 1px solid var(--white);
-    color: var(--white);
-    transform: translateX(30px);
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.82);
+    color: #1f2430;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    transform: translateY(-50%) translateX(30px);
     visibility: hidden;
     opacity: 0;
     transition: var(--transition);
 }
-.banner-two__arry-btn button:hover {
-    background-color: transparent;
-    border: 1px solid #f8a15d;
-    color: #f8a15d;
+.banner-two__arry-btn .banner-two__arry-prev {
+    left: 40px;
 }
+.banner-two__arry-btn .banner-two__arry-next {
+    right: 40px;
+}
+.banner-two__arry-btn button:hover,
 .banner-two__arry-btn button.active {
-    background-color: transparent;
-    border: 1px solid #f8a15d;
-    color: #f8a15d;
+    background-color: #ffffff;
+    color: var(--primary-color);
 }
 .banner-two__arry-btn .arry-next {
     transition: all 0.6s ease-in-out;

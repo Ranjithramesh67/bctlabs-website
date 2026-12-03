@@ -1,10 +1,9 @@
-import { headers } from "next/headers";
 import { connection } from "next/server";
 
 import { AccessDenied } from "@/components/admin/access-denied";
 import { MembersIndex, type MemberRow } from "@/components/admin/members-index";
 import { can } from "@/lib/admin/permissions";
-import { profilePictureUrl } from "@/lib/api-users";
+import { profilePicturePath } from "@/lib/api-users";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
@@ -99,11 +98,6 @@ export default async function MembersIndexPage({
       can(user, "manage_user_status"),
     ]);
 
-  const headerList = await headers();
-  const host = headerList.get("host") ?? "localhost:3000";
-  const protocol = headerList.get("x-forwarded-proto") ?? "http";
-  const request = new Request(`${protocol}://${host}/`);
-
   const rows: MemberRow[] = await Promise.all(
     members.map(async (member) => ({
       id: member.id,
@@ -113,7 +107,7 @@ export default async function MembersIndexPage({
       imageUrl:
         member.image && member.image.startsWith("uploads/")
           ? `/${member.image}`
-          : await profilePictureUrl(request, member),
+          : await profilePicturePath(member),
       isEnable: member.is_enable,
       isBlocked: member.isBlocked,
     })),

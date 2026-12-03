@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { t } from "@/lib/i18n";
 
@@ -309,14 +310,15 @@ export function ProfileForm({
         </div>
       </form>
 
-      {showPassword ? (
-        <div
-          className="modal fade show d-block"
-          tabIndex={-1}
-          role="dialog"
-          id="changePasswordModal"
-          style={{ background: "rgba(0,0,0,0.5)" }}
-        >
+      {showPassword && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="modal fade show d-block"
+              tabIndex={-1}
+              role="dialog"
+              id="changePasswordModal"
+              style={{ background: "rgba(0,0,0,0.5)" }}
+            >
           <div className="modal-dialog" role="document">
             <div className="modal-content">
               <div className="modal-header">
@@ -453,8 +455,10 @@ export function ProfileForm({
               </form>
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
 
       {showLanguage ? (
         <div

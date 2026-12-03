@@ -64,7 +64,7 @@ export default function HomePage() {
 
 
               <div className="banner-two__arry-btn">
-                  <button onClick={() => (window as SlideWindow).plusSlides?.(-1)} className="arry-prev mb-15 banner-two__arry-prev active">
+                  <button onClick={() => (window as SlideWindow).plusSlides?.(-1)} className="arry-prev mb-15 banner-two__arry-prev">
                       <i className="fa-light fa-chevron-left"></i>
                   </button>
                   <button onClick={() => (window as SlideWindow).plusSlides?.(1)} className="arry-next banner-two__arry-next">

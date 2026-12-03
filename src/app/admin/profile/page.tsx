@@ -1,8 +1,7 @@
-import { headers } from "next/headers";
 import { connection } from "next/server";
 
 import { AdminSection } from "@/components/admin/ui";
-import { laravelFullName, profilePictureUrl } from "@/lib/api-users";
+import { laravelFullName, profilePicturePath } from "@/lib/api-users";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { t } from "@/lib/i18n";
@@ -44,13 +43,7 @@ export default async function ProfilePage() {
     );
   }
 
-  const headerList = await headers();
-  const host = headerList.get("host") ?? "localhost:3000";
-  const protocol = headerList.get("x-forwarded-proto") ?? "http";
-  const imageUrl = await profilePictureUrl(
-    new Request(`${protocol}://${host}/`),
-    user,
-  );
+  const imageUrl = await profilePicturePath(user);
 
   return (
     <AdminSection title={t("user.edit_profile")}>

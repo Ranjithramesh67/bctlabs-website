@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 // Bumped whenever `style.css` changes. The preview/CDN caches `/assets/**` for
 // hours, so without a new URL a returning visitor keeps the previous theme CSS.
-const THEME_CSS_VERSION = "20261015b";
+const THEME_CSS_VERSION = "20261203a";
 
 // Same stylesheets, in the same order, as the Blade `<head>`.
 const STYLESHEETS = [

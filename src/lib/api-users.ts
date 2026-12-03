@@ -46,6 +46,12 @@ export function mediaUrl(
   return laravelUrl(request, `storage/${item.id}/${item.file_name}`);
 }
 
+const IMAGE_FILE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+
+function mediaPath(item: Pick<media, "id" | "file_name">): string {
+  return `/storage/${item.id}/${item.file_name}`;
+}
+
 async function findUserMedia(
   userId: number,
   collection: string,
@@ -71,11 +77,26 @@ export async function userAvatarUrl(user: {
   fullName: string;
 }): Promise<string> {
   const item = await findUserMedia(user.id, "profile");
-  if (item) {
-    return `/storage/${item.id}/${item.file_name}`;
+  if (item && IMAGE_FILE_RE.test(item.file_name)) {
+    return mediaPath(item);
   }
   const background = AVATAR_COLORS[user.id % AVATAR_COLORS.length];
   return `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName)}&size=100&rounded=true&color=fff&background=${background}`;
+}
+
+/**
+ * Relative profile image URL for same-origin admin `<img>` tags. Mirrors
+ * `profilePictureUrl` but never embeds `APP_URL`, so the browser requests the
+ * image from the host the admin is actually using.
+ */
+export async function profilePicturePath(
+  user: Pick<users, "id" | "first_name" | "last_name">,
+): Promise<string> {
+  const item = await findUserMedia(user.id, "profile");
+  if (item && IMAGE_FILE_RE.test(item.file_name)) {
+    return mediaPath(item);
+  }
+  return avatarUrl(user);
 }
 
 /**

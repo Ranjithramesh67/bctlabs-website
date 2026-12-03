@@ -100,15 +100,8 @@ export function AdminNavbar({
                 {t("edit_profile.change_password")}
               </div>
             </a>
-            <a
-              className="dropdown-item"
-              href="/admin/profile#change-language"
-            >
-              <i className="fa fa-language mr-2"></i>
-              {t("user.change_language")}
-            </a>
             <div className="dropdown-divider"></div>
-            <form action="/api/auth/logout" method="post">
+            <form action="/logout" method="post">
               <button
                 type="submit"
                 className="dropdown-item has-icon text-danger border-0 bg-transparent w-100 text-left"

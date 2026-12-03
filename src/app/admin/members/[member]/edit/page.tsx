@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
@@ -6,7 +5,6 @@ import { AccessDenied } from "@/components/admin/access-denied";
 import { MembersEditForm } from "@/components/admin/members-form";
 import { AdminSection } from "@/components/admin/ui";
 import { can } from "@/lib/admin/permissions";
-import { mediaUrl } from "@/lib/api-users";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -39,9 +37,6 @@ export default async function MemberEditPage({
     redirect("/admin/members");
   }
 
-  const headerList = await headers();
-  const host = headerList.get("host") ?? "localhost:3000";
-  const protocol = headerList.get("x-forwarded-proto") ?? "http";
   const media = await prisma.media.findFirst({
     where: {
       model_type: USER_MODEL_TYPE,
@@ -50,11 +45,15 @@ export default async function MemberEditPage({
     },
     orderBy: { id: "asc" },
   });
-  // `edit_fields.blade.php`: media > 0 ? image_url : infyom-logo.
+  const mediaIsImage = media
+    ? /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(media.file_name)
+    : false;
+  // `edit_fields.blade.php`: media > 0 ? image_url : infyom-logo. Use a
+  // relative path so the browser loads it from the active admin host.
   const imageUrl = member.image?.startsWith("uploads/")
     ? `/${member.image}`
-    : media
-      ? mediaUrl(new Request(`${protocol}://${host}/`), media)
+    : media && mediaIsImage
+      ? `/storage/${media.id}/${media.file_name}`
       : "/assets/img/infyom-logo.png";
 
   return (

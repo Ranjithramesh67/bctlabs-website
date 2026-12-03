@@ -76,7 +76,20 @@ export async function POST(request: Request) {
 
   await createSession({ userId: user.id, roles: user.roles, remember });
 
-  const redirect = safeIntended(intended) ?? homeForUser(user);
+  const home = homeForUser(user);
+  const requested = safeIntended(intended);
+  // `/admin` and `/client` are guard-only prefixes without their own page, so
+  // sending the post-login redirect there would land on a 404. Resolve them to
+  // the role's dashboard instead.
+  const redirect =
+    !requested ||
+    requested === "/admin" ||
+    requested === "/admin/" ||
+    requested === "/client" ||
+    requested === "/client/"
+      ? home
+      : requested;
+
   if (form) {
     return redirectTo(request, redirect);
   }
